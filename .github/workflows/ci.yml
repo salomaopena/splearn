@@ -60,8 +60,12 @@ jobs:
           php database/install.php --demo
           php database/install.php          # second run must change nothing
 
-      - name: Enable the example plugin
-        run: php tools/plugins.php enable glossary
+      - name: Enable the free plugins
+        run: |
+          for id in glossary discussion cohorts messaging ctf exercises; do
+            php tools/plugins.php enable "$id"
+          done
+          php tools/plugins.php list
 
       - name: Start PHP server
         run: |
@@ -70,7 +74,7 @@ jobs:
           echo "Server did not start"; cat server.log; exit 1
 
       - name: Smoke test
-        run: php tools/smoke.php http://127.0.0.1:8000 --glossary --write
+        run: php tools/smoke.php http://127.0.0.1:8000 --glossary --write --plugins=discussion,cohorts,messaging,ctf,exercises
 
       - name: Server log
         if: failure()
