@@ -1,0 +1,364 @@
+{
+  "$schema": "../course.schema.json",
+  "slug": "programacao-web",
+  "title": {
+    "pt": "Programação Web",
+    "en": "Web Programming"
+  },
+  "lead": {
+    "pt": "Do HTML ao PHP: construir, publicar e manter aplicações web.",
+    "en": "From HTML to PHP: build, publish and maintain web applications."
+  },
+  "instructor": "Salomão Pena",
+  "level": "beginner",
+  "language": "pt",
+  "license": "CC-BY-SA-4.0",
+  "status": "published",
+  "tags": [
+    "HTML",
+    "CSS",
+    "JavaScript",
+    "PHP",
+    "MySQL"
+  ],
+  "starts": "2026-09-01",
+  "ends": "2027-01-31",
+  "videos": {
+    "bunny": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.480p.vp9.webm",
+      "type": "video/webm",
+      "poster": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Big_Buck_Bunny_4K.webm/1280px--Big_Buck_Bunny_4K.webm.jpg",
+      "audio": "media/bunny-audio.m4a",
+      "duration": "10:34",
+      "credit": "Big Buck Bunny · © Blender Foundation · CC BY 3.0",
+      "credit_url": "https://peach.blender.org/",
+      "captions": {
+        "pt": "media/captions-pt.vtt",
+        "en": "media/captions-en.vtt"
+      }
+    },
+    "flower": {
+      "src": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+      "type": "video/mp4",
+      "duration": "0:05",
+      "credit": "Flower · MDN · CC0",
+      "credit_url": "https://developer.mozilla.org/",
+      "captions": {
+        "pt": "media/captions-pt.vtt",
+        "en": "media/captions-en.vtt"
+      }
+    }
+  },
+  "modules": [
+    {
+      "title": {
+        "pt": "Fundamentos da web",
+        "en": "Web fundamentals"
+      },
+      "hours": 8,
+      "lessons": [
+        {
+          "id": "1-1",
+          "title": {
+            "pt": "Boas-vindas e como estudar online",
+            "en": "Welcome and how to study online"
+          },
+          "video": "flower"
+        },
+        {
+          "id": "1-2",
+          "title": {
+            "pt": "Como funciona a internet",
+            "en": "How the internet works"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "1-3",
+          "title": {
+            "pt": "Navegadores, servidores e HTTP",
+            "en": "Browsers, servers and HTTP"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "1-4",
+          "title": {
+            "pt": "Preparar o ambiente: editor e XAMPP",
+            "en": "Setting up: editor and XAMPP"
+          },
+          "video": "bunny"
+        }
+      ],
+      "quiz": {
+        "id": "m1-quiz",
+        "title": {
+          "pt": "Avaliação: fundamentos da web",
+          "en": "Quiz: web fundamentals"
+        },
+        "pass": 60,
+        "attempts": 3,
+        "questions": [
+          {
+            "id": "q1",
+            "type": "single",
+            "text": {
+              "pt": "Que protocolo usa o navegador para pedir uma página ao servidor?",
+              "en": "Which protocol does the browser use to ask a server for a page?"
+            },
+            "options": [
+              "FTP",
+              "HTTP",
+              "SMTP",
+              "SSH"
+            ],
+            "answer": 1,
+            "explain": {
+              "pt": "O navegador faz pedidos HTTP (ou HTTPS) e o servidor responde com a página.",
+              "en": "The browser sends HTTP (or HTTPS) requests and the server answers with the page."
+            }
+          },
+          {
+            "id": "q2",
+            "type": "truefalse",
+            "text": {
+              "pt": "O HTML corre no servidor, o PHP corre no navegador.",
+              "en": "HTML runs on the server, PHP runs in the browser."
+            },
+            "answer": false,
+            "explain": {
+              "pt": "É ao contrário: o PHP corre no servidor e o navegador mostra o HTML que recebe.",
+              "en": "The other way round: PHP runs on the server and the browser shows the HTML it receives."
+            }
+          },
+          {
+            "id": "q3",
+            "type": "multiple",
+            "text": {
+              "pt": "Quais destes fazem parte do XAMPP?",
+              "en": "Which of these are part of XAMPP?"
+            },
+            "options": [
+              "Apache",
+              "MySQL / MariaDB",
+              "Photoshop",
+              "PHP"
+            ],
+            "answer": [
+              0,
+              1,
+              3
+            ]
+          },
+          {
+            "id": "q4",
+            "type": "short",
+            "text": {
+              "pt": "Que número de porta usa o HTTPS por defeito?",
+              "en": "Which port number does HTTPS use by default?"
+            },
+            "answer": [
+              "443"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "title": {
+        "pt": "HTML e CSS responsivo",
+        "en": "Responsive HTML and CSS"
+      },
+      "hours": 14,
+      "lessons": [
+        {
+          "id": "2-1",
+          "title": {
+            "pt": "Estrutura de um documento HTML",
+            "en": "Structure of an HTML document"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "2-2",
+          "title": {
+            "pt": "Texto, ligações e imagens",
+            "en": "Text, links and images"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "2-3",
+          "title": {
+            "pt": "Formulários acessíveis",
+            "en": "Accessible forms"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "2-4",
+          "title": {
+            "pt": "CSS: seletores e cascata",
+            "en": "CSS: selectors and the cascade"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "2-5",
+          "title": {
+            "pt": "Flexbox e Grid",
+            "en": "Flexbox and Grid"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "2-6",
+          "title": {
+            "pt": "Design responsivo, do telemóvel ao ecrã largo",
+            "en": "Responsive design, phone to wide screen"
+          },
+          "video": "bunny"
+        }
+      ]
+    },
+    {
+      "title": {
+        "pt": "JavaScript no navegador",
+        "en": "JavaScript in the browser"
+      },
+      "hours": 12,
+      "lessons": [
+        {
+          "id": "3-1",
+          "title": {
+            "pt": "Variáveis, tipos e funções",
+            "en": "Variables, types and functions"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "3-2",
+          "title": {
+            "pt": "O DOM e os eventos",
+            "en": "The DOM and events"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "3-3",
+          "title": {
+            "pt": "Pedidos com fetch",
+            "en": "Requests with fetch"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "3-4",
+          "title": {
+            "pt": "Guardar dados no navegador",
+            "en": "Storing data in the browser"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "3-5",
+          "title": {
+            "pt": "Projeto: lista de tarefas",
+            "en": "Project: to-do list"
+          },
+          "video": "bunny"
+        }
+      ]
+    },
+    {
+      "title": {
+        "pt": "PHP e bases de dados",
+        "en": "PHP and databases"
+      },
+      "hours": 16,
+      "lessons": [
+        {
+          "id": "4-1",
+          "title": {
+            "pt": "Primeiros passos em PHP",
+            "en": "First steps in PHP"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "4-2",
+          "title": {
+            "pt": "Formulários e validação no servidor",
+            "en": "Forms and server-side validation"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "4-3",
+          "title": {
+            "pt": "MySQL: tabelas e consultas",
+            "en": "MySQL: tables and queries"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "4-4",
+          "title": {
+            "pt": "PDO e consultas preparadas",
+            "en": "PDO and prepared statements"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "4-5",
+          "title": {
+            "pt": "Sessões e autenticação",
+            "en": "Sessions and authentication"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "4-6",
+          "title": {
+            "pt": "Projeto: mini plataforma de cursos",
+            "en": "Project: mini course platform"
+          },
+          "video": "bunny"
+        }
+      ]
+    },
+    {
+      "title": {
+        "pt": "Segurança e publicação",
+        "en": "Security and deployment"
+      },
+      "hours": 10,
+      "lessons": [
+        {
+          "id": "5-1",
+          "title": {
+            "pt": "Ameaças comuns: XSS, SQLi e CSRF",
+            "en": "Common threats: XSS, SQLi and CSRF"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "5-2",
+          "title": {
+            "pt": "Publicar com HTTPS",
+            "en": "Deploying with HTTPS"
+          },
+          "video": "bunny"
+        },
+        {
+          "id": "5-3",
+          "title": {
+            "pt": "Revisão final e próximos passos",
+            "en": "Final review and next steps"
+          },
+          "video": "bunny"
+        }
+      ]
+    }
+  ]
+}

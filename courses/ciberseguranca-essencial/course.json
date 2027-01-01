@@ -1,0 +1,44 @@
+{
+  "$schema": "../course.schema.json",
+  "slug": "ciberseguranca-essencial",
+  "title": { "pt": "Cibersegurança essencial", "en": "Essential cybersecurity" },
+  "lead": {
+    "pt": "Proteger contas, dados e dispositivos no dia a dia, na escola e no trabalho.",
+    "en": "Protect accounts, data and devices every day, at school and at work."
+  },
+  "instructor": "Salomão Pena",
+  "level": "beginner",
+  "language": "pt",
+  "license": "CC-BY-SA-4.0",
+  "status": "published",
+  "tags": ["Segurança", "Privacidade", "Palavras-passe"],
+  "videos": {
+    "intro": {
+      "src": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+      "type": "video/mp4",
+      "duration": "0:05",
+      "credit": "Flower · MDN · CC0",
+      "credit_url": "https://developer.mozilla.org/"
+    }
+  },
+  "modules": [
+    {
+      "title": { "pt": "Pensar como quem defende", "en": "Thinking like a defender" },
+      "hours": 3,
+      "lessons": [
+        { "id": "1-1", "title": { "pt": "O que é um ataque informático", "en": "What a cyberattack is" }, "video": "intro" },
+        { "id": "1-2", "title": { "pt": "Engenharia social e phishing", "en": "Social engineering and phishing" }, "video": "intro" },
+        { "id": "1-3", "title": { "pt": "Atualizações e cópias de segurança", "en": "Updates and backups" }, "video": "intro" }
+      ]
+    },
+    {
+      "title": { "pt": "Proteger contas e dados", "en": "Protecting accounts and data" },
+      "hours": 4,
+      "lessons": [
+        { "id": "2-1", "title": { "pt": "Palavras-passe e gestores de palavras-passe", "en": "Passwords and password managers" }, "video": "intro" },
+        { "id": "2-2", "title": { "pt": "Autenticação em dois passos", "en": "Two-step verification" }, "video": "intro" },
+        { "id": "2-3", "title": { "pt": "Privacidade no telemóvel", "en": "Privacy on your phone" }, "video": "intro" }
+      ]
+    }
+  ]
+}

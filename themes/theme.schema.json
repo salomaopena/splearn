@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "theme.schema.json",
+  "title": "SP e-learning theme manifest (themes/<id>/theme.json)",
+  "description": "A theme sets the design tokens of assets/css/app.css and may bring its own fonts and logo. See docs/THEMES.md.",
+  "type": "object",
+  "required": ["id", "name", "version", "requires", "edition"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,39}$", "description": "Same as the folder name." },
+    "name": { "$ref": "#/$defs/text" },
+    "description": { "$ref": "#/$defs/text" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "requires": { "type": "object", "required": ["core"], "properties": { "core": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" } } },
+    "license": { "type": "string" },
+    "author": { "type": "string" },
+    "edition": { "enum": ["community", "pro"] },
+    "feature": { "type": "string", "description": "Pro edition: licence feature that makes the theme available." },
+    "styles": { "type": "array", "items": { "type": "string", "pattern": "\\.css$" }, "description": "CSS files inside the theme, loaded after app.css." },
+    "fonts": { "type": "array", "items": { "type": "string", "pattern": "^https://fonts\\.(googleapis\\.com|bunny\\.net)/" } },
+    "logo": { "type": "string", "pattern": "\\.(svg|png|webp)$", "description": "Replaces the <SP/> text logo (for light backgrounds, or both if logo_dark is missing)." },
+    "logo_dark": { "type": "string", "pattern": "\\.(svg|png|webp)$", "description": "Logo for the dark colour scheme." },
+    "favicon": { "type": "string", "pattern": "\\.(svg|png|ico)$" },
+    "theme_color": { "$ref": "#/$defs/color", "description": "Browser UI colour on phones." },
+    "default_scheme": { "enum": ["dark", "light"], "description": "Used when the visitor has no saved choice and the system gives no preference." },
+    "swatches": {
+      "type": "object",
+      "description": "Colours shown on the Appearance page.",
+      "properties": {
+        "dark": { "type": "array", "items": { "$ref": "#/$defs/color" }, "maxItems": 6 },
+        "light": { "type": "array", "items": { "$ref": "#/$defs/color" }, "maxItems": 6 }
+      }
+    }
+  },
+  "if": { "properties": { "edition": { "const": "pro" } } },
+  "then": { "required": ["feature"] },
+  "$defs": {
+    "text": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "object", "additionalProperties": { "type": "string" }, "minProperties": 1 }
+      ]
+    },
+    "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "glossary.tab": "Glossary",
+  "glossary.title": "Course glossary",
+  "glossary.search": "Search terms",
+  "glossary.empty": "This glossary has no terms yet.",
+  "glossary.no_match": "No term matches your search.",
+  "glossary.add_title": "New term",
+  "glossary.term": "Term",
+  "glossary.definition": "Definition",
+  "glossary.add": "Add",
+  "glossary.delete": "Delete",
+  "glossary.delete_ask": "Delete the term “:term”?",
+  "glossary.added": "Term added.",
+  "glossary.deleted": "Term deleted.",
+  "glossary.err_term": "Enter a term (up to 120 characters).",
+  "glossary.err_def": "Enter a definition (up to 2000 characters).",
+  "glossary.err_exists": "That term already exists."
+}

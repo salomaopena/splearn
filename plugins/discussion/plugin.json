@@ -1,0 +1,24 @@
+{
+  "$schema": "../plugin.schema.json",
+  "id": "discussion",
+  "name": { "pt": "Perguntas da turma", "en": "Class questions" },
+  "description": {
+    "pt": "Perguntas e respostas ligadas a um minuto da aula, partilhadas com a turma. O formador marca a melhor resposta, que aparece a quem chega a esse minuto.",
+    "en": "Questions and answers linked to a minute of the lesson, shared with the class. The teacher marks the best answer, shown to whoever reaches that minute."
+  },
+  "version": "1.0.0",
+  "requires": { "core": "0.10.0" },
+  "license": "AGPL-3.0-or-later",
+  "author": "SP.learn",
+  "edition": "community",
+  "entry": { "php": "plugin.php" },
+  "permissions": {
+    "discussion.moderate": ["teacher"]
+  },
+  "menus": {
+    "tabs": [
+      { "id": "questions", "label": "discussion.tab", "icon": "bi-chat-square-text", "page": "index", "after": "lessons" }
+    ]
+  },
+  "events": ["lesson.tabs", "lesson.panes", "layout.footer", "menus"]
+}

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "course.schema.json",
+  "title": "SP e-learning course (courses/<slug>/course.json)",
+  "description": "A course is open content kept as a file: versioned, reviewed in pull requests, readable by any implementation. See docs/COURSES.md.",
+  "type": "object",
+  "required": ["slug", "title", "status", "videos", "modules"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,59}$", "description": "Same as the folder name. Progress is stored under it: do not rename a published course." },
+    "title": { "$ref": "#/$defs/text" },
+    "lead": { "$ref": "#/$defs/text" },
+    "instructor": { "type": "string" },
+    "level": { "enum": ["beginner", "intermediate", "advanced"] },
+    "language": { "type": "string", "description": "Main language of the videos (BCP 47, e.g. pt, en, kmb)." },
+    "license": { "type": "string", "description": "SPDX identifier of the course content, e.g. CC-BY-SA-4.0." },
+    "status": { "enum": ["published", "draft"], "description": "Drafts are visible only to users with course.edit." },
+    "certificate": { "type": "boolean", "default": true, "description": "Students who complete every lesson get a certificate with a public verification code." },
+    "certificate_grade": { "type": "number", "minimum": 0, "maximum": 100, "description": "Minimum course grade (average of the quizzes, %) for the certificate. 0 or absent: none." },
+    "enrollment": { "enum": ["open", "approval", "closed"], "default": "open", "description": "How students join: open (one click), approval (a teacher approves), closed (teachers add them)." },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "starts": { "$ref": "#/$defs/date" },
+    "ends": { "$ref": "#/$defs/date" },
+    "cover": { "$ref": "#/$defs/file", "description": "Image for the catalogue card (16:7)." },
+    "videos": {
+      "type": "object", "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["src"],
+        "properties": {
+          "src": { "$ref": "#/$defs/file" },
+          "type": { "type": "string", "examples": ["video/mp4", "video/webm"] },
+          "poster": { "$ref": "#/$defs/file" },
+          "audio": { "$ref": "#/$defs/file", "description": "Audio-only version (.m4a or .mp3) for students with little data: offered as \"Audio only\" on the lesson." },
+          "duration": { "type": "string", "pattern": "^(\\d+:)?\\d{1,2}:\\d{2}$", "description": "Shown before the video loads." },
+          "credit": { "type": "string" },
+          "credit_url": { "type": "string", "format": "uri" },
+          "captions": { "type": "object", "additionalProperties": { "$ref": "#/$defs/file" }, "description": "Language code → .vtt file." }
+        }
+      }
+    },
+    "modules": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["title", "lessons"],
+        "properties": {
+          "title": { "$ref": "#/$defs/text" },
+          "hours": { "type": "number", "minimum": 0 },
+          "lessons": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "title", "video"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,50}$", "description": "Unique in the course. Progress is stored under it: do not change it once published." },
+                "title": { "$ref": "#/$defs/text" },
+                "video": { "type": "string", "description": "A key of \"videos\"." }
+              }
+            }
+          },
+          "quiz": { "$ref": "#/$defs/quiz" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "quiz": {
+      "type": "object",
+      "description": "Quiz at the end of the module, graded automatically (includes/quiz.php).",
+      "required": ["id", "title", "questions"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,40}$", "description": "Unique in the course. Attempts are stored under it." },
+        "title": { "$ref": "#/$defs/text" },
+        "pass": { "type": "number", "minimum": 0, "maximum": 100, "default": 50, "description": "Score (%) needed to pass." },
+        "attempts": { "type": "integer", "minimum": 0, "default": 0, "description": "0 = unlimited. The best attempt counts." },
+        "questions": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "text", "answer"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,40}$" },
+              "type": { "enum": ["single", "multiple", "truefalse", "short"] },
+              "text": { "$ref": "#/$defs/text" },
+              "options": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/text" }, "description": "single and multiple only." },
+              "answer": { "description": "single: option index (0 = first); multiple: list of indexes; truefalse: true or false; short: list of accepted answers (case and accents ignored)." },
+              "explain": { "$ref": "#/$defs/text", "description": "Shown after the student passes or runs out of attempts." }
+            }
+          }
+        }
+      }
+    },
+    "text": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 }, "minProperties": 1 }
+      ]
+    },
+    "file": { "type": "string", "description": "https:// URL, or a path inside the course folder (no ..)." },
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+  }
+}

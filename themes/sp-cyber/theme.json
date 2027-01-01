@@ -1,0 +1,20 @@
+{
+  "$schema": "../theme.schema.json",
+  "id": "sp-cyber",
+  "name": "SP Cyber",
+  "description": {
+    "pt": "Tema predefinido: ciano e magenta sobre azul-noite, letra Rajdhani. Os valores estão em assets/css/app.css.",
+    "en": "Default theme: cyan and magenta on night blue, Rajdhani font. Its values live in assets/css/app.css."
+  },
+  "version": "1.0.0",
+  "requires": { "core": "0.4.0" },
+  "license": "AGPL-3.0-or-later",
+  "author": "SP.learn",
+  "edition": "community",
+  "default_scheme": "dark",
+  "theme_color": "#0B1120",
+  "swatches": {
+    "dark": ["#0B1120", "#131C31", "#22D3EE", "#E040FB"],
+    "light": ["#F8FAFC", "#FFFFFF", "#0E7490", "#A21CAF"]
+  }
+}

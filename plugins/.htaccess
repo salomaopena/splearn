@@ -1,0 +1,6 @@
+# Plugin code, manifests and migrations are never served directly.
+# Pages go through /plugin.php; only static assets can be requested.
+Require all denied
+<FilesMatch "\.(css|js|mjs|svg|png|jpe?g|gif|webp|avif|ico|woff2?|vtt)$">
+    Require all granted
+</FilesMatch>

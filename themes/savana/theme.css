@@ -1,0 +1,35 @@
+/* Savana: earth tones. Only the design tokens change (see docs/THEMES.md for the full list). */
+[data-bs-theme="dark"] {
+  --bg: #17120E;
+  --bg-alt: #1E1813;
+  --surface: #241D17;
+  --line: #3A2E24;
+  --primary: #F5A524;
+  --primary-rgb: 245, 165, 36;
+  --accent: #E2553A;
+  --accent-rgb: 226, 85, 58;
+  --ink: #F3EDE4;
+  --muted: #B5A595;
+  --on-accent: #17120E;
+  --hover: rgba(181, 165, 149, .08);
+  --glow: 0 0 40px rgba(245, 165, 36, .2), 0 0 80px rgba(226, 85, 58, .12);
+}
+[data-bs-theme="light"] {
+  --bg: #FBF7F1;
+  --bg-alt: #F3ECE1;
+  --surface: #FFFFFF;
+  --line: #E4D9CA;
+  --primary: #9A5B00;
+  --primary-rgb: 154, 91, 0;
+  --accent: #B23A22;
+  --accent-rgb: 178, 58, 34;
+  --ink: #1F1711;
+  --muted: #6B5A4A;
+  --on-accent: #FFFFFF;
+  --hover: rgba(31, 23, 17, .05);
+  --glow: 0 10px 40px rgba(154, 91, 0, .15), 0 10px 60px rgba(178, 58, 34, .1);
+}
+/* Dark text on the amber gradient: white would not have enough contrast */
+[data-bs-theme="dark"] .btn-grad,
+[data-bs-theme="dark"] .btn-grad:hover,
+[data-bs-theme="dark"] .btn-grad:focus { color: var(--on-accent); }

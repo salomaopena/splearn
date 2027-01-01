@@ -1,0 +1,24 @@
+{
+  "$schema": "../plugin.schema.json",
+  "id": "exercises",
+  "name": { "pt": "Exercícios de código", "en": "Code exercises" },
+  "description": {
+    "pt": "Exercícios de HTML/CSS, JavaScript e Python feitos no navegador e corrigidos com testes escritos pelo formador. O código corre isolado no computador do aluno (Python via Pyodide), sem nada a instalar.",
+    "en": "HTML/CSS, JavaScript and Python exercises done in the browser and checked with tests written by the teacher. Code runs isolated on the student's computer (Python through Pyodide), with nothing to install."
+  },
+  "version": "1.0.0",
+  "requires": { "core": "0.11.0" },
+  "license": "AGPL-3.0-or-later",
+  "author": "SP.learn",
+  "edition": "community",
+  "entry": { "php": "plugin.php" },
+  "permissions": {
+    "exercises.manage": ["teacher"]
+  },
+  "menus": {
+    "tabs": [
+      { "id": "exercises", "label": "exercises.tab", "icon": "bi-code-square", "page": "index", "after": "quizzes" }
+    ]
+  },
+  "events": ["lesson.tabs", "lesson.panes"]
+}

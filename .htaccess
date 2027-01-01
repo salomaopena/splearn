@@ -1,0 +1,5 @@
+# Hidden files and folders (.git, .github, .gitignore, .env…) are never served.
+# Nginx does not read this file: add  location ~ /\.(?!well-known) { deny all; }
+<IfModule mod_alias.c>
+  RedirectMatch 404 /\.(?!well-known(/|$))
+</IfModule>

@@ -1,0 +1,38 @@
+# Local settings and secrets
+config/database.local.php
+config/mail.local.php
+config/license.json
+.env
+*.secret.key
+
+# Large media: keep videos and audio out of git (captions and images are fine)
+assets/media/
+courses/*/media/*.mp4
+courses/*/media/*.webm
+courses/*/media/*.mp3
+courses/*/media/*.m4a
+!courses/programacao-web/media/bunny-audio.m4a
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Profile photos (personal data) and the key that names them
+uploads/avatars/
+storage/avatar.key
+storage/badge-key.pem
+
+# Paid modules and themes: commercial licence, kept in a private repository. Never commit them here.
+/plugins/institution-reports/
+/plugins/payments/
+/plugins/sis/
+/plugins/sso/
+/themes/escola-pro/
+
+# Plugin secrets (bot tokens, SSO client secrets, payment keys)
+config/messaging.local.php
+config/sso.local.php
+config/payments.local.php
+storage/payments/

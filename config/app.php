@@ -1,0 +1,59 @@
+<?php
+/**
+ * Application settings.
+ * Change these values to reuse the platform in another project.
+ */
+return [
+    'name'          => 'SP.learn',
+    'version'       => '0.11.0',        // core version: plugins declare the one they need (plugin.json "requires.core")
+
+    // AGPL-3.0 §13: if you run a modified version for others, link to its source code here
+    // (e.g. 'https://example.org/splearn'). The footer shows a "Source code" link when set.
+    'source_url'    => null,
+
+    // Public address of the platform, e.g. 'https://escola.ao/ead': printed on certificates for verification.
+    // null = the address used to open the page (fine locally; set it in production).
+    'public_url'    => null,
+
+    // Breadcrumb: institution / current course.
+    'institution'     => 'splearn',
+    'institution_url' => 'https://salomaopena.github.io/',
+
+    // Courses are folders in courses/<slug>/ (docs/COURSES.md). This one opens first.
+    'default_course' => 'programacao-web',
+
+    // Default visual theme: a folder in themes/ (docs/THEMES.md). Administrators change it in Admin → Appearance.
+    'default_theme'  => 'sp-cyber',
+
+    // Menu items marked 'placeholder' in config/menus.php (sections not built yet) are hidden.
+    // true shows them, with an empty page: useful while designing a new section.
+    'show_placeholders' => false,
+
+    // Languages: code => button label. A file lang/<code>.json must exist for each one.
+    'languages'     => ['pt' => 'PT', 'en' => 'EN'],
+    'default_lang'  => 'pt',
+    'fallback_lang' => 'en',
+
+    // Accounts
+    'allow_registration' => true,     // false: only an admin creates accounts
+    'reset_minutes'      => 60,       // how long a password reset link works
+    'welcome_days'       => 7,        // how long the "choose your password" link of an imported account works
+    // CSV import in Participants: who may create accounts for e-mails not registered yet.
+    // false: only admins (teachers only enrol existing accounts); true: teachers too.
+    'teachers_create_accounts' => false,
+
+    // E-mail (docs/MAIL.md). 'log' writes messages to storage/mail.log (development).
+    // 'mail' uses PHP mail(); 'smtp' uses the built-in SMTP client below.
+    // Put the SMTP password in config/mail.local.php (ignored by git) or in SP_SMTP_PASS, never here.
+    'mail' => [
+        'driver'    => 'log',
+        'from'      => 'no-reply@splearn.local',
+        'from_name' => 'SP.learn',
+        'smtp'      => [
+            'host'       => '',            // e.g. smtp.gmail.com, smtp.office365.com, mail.your-domain.ao
+            'port'       => 587,           // 587 with 'tls' (STARTTLS), 465 with 'ssl'
+            'encryption' => 'tls',         // tls, ssl or none
+            'user'       => '',
+        ],
+    ],
+];

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plugin.schema.json",
+  "title": "SP e-learning plugin manifest (contract v1)",
+  "description": "plugins/<id>/plugin.json. Language-neutral: the PHP core reads entry.php, a future Python core reads entry.python. See docs/PLUGINS.md.",
+  "type": "object",
+  "required": ["id", "name", "version", "requires", "edition"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string", "pattern": "^[a-z][a-z0-9-]{1,39}$",
+      "description": "Same as the folder name. Prefix of the plugin's translation keys, permissions and menu ids."
+    },
+    "name": { "$ref": "#/$defs/text" },
+    "description": { "$ref": "#/$defs/text" },
+    "version": { "$ref": "#/$defs/semver" },
+    "requires": {
+      "type": "object", "required": ["core"],
+      "properties": {
+        "core": { "$ref": "#/$defs/semver", "description": "Lowest core version; the major version must match." }
+      }
+    },
+    "license": { "type": "string", "description": "SPDX identifier, or LicenseRef-... for a commercial licence." },
+    "author": { "type": "string" },
+    "homepage": { "type": "string", "format": "uri" },
+    "edition": { "enum": ["community", "pro"] },
+    "feature": {
+      "type": "string",
+      "description": "Pro edition: licence feature that turns the plugin on (config/license.json payload.features)."
+    },
+    "entry": {
+      "type": "object",
+      "description": "Code run on every request while active: registers event listeners.",
+      "properties": {
+        "php": { "type": "string", "pattern": "^[A-Za-z0-9_\\-/]+\\.php$" },
+        "python": { "type": "string", "pattern": "^[A-Za-z0-9_\\-/]+\\.py$" }
+      },
+      "additionalProperties": false
+    },
+    "permissions": {
+      "type": "object",
+      "description": "New permission → roles that get it. Administrators have every permission.",
+      "additionalProperties": { "type": "array", "items": { "type": "string" } }
+    },
+    "menus": {
+      "type": "object",
+      "properties": {
+        "drawer": { "type": "array", "items": { "$ref": "#/$defs/menuItem" } },
+        "tabs": { "type": "array", "items": { "$ref": "#/$defs/menuItem" } },
+        "sidebars": {
+          "type": "object",
+          "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/menuItem" } }
+        }
+      },
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "array", "items": { "type": "string" },
+      "description": "Informative: events the plugin listens to (see docs/PLUGINS.md)."
+    }
+  },
+  "if": { "properties": { "edition": { "const": "pro" } } },
+  "then": { "required": ["feature"] },
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "text": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "object", "additionalProperties": { "type": "string" }, "minProperties": 1 }
+      ]
+    },
+    "menuItem": {
+      "type": "object",
+      "required": ["id", "label", "page"],
+      "properties": {
+        "id": { "type": "string", "description": "Becomes \"<plugin id>.<id>\" (use it as active_tab / active_side)." },
+        "label": { "type": "string", "description": "Translation key, starting with \"<plugin id>.\"" },
+        "icon": { "type": "string", "description": "Bootstrap Icons class, e.g. bi-book" },
+        "page": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "pages/<page> of the plugin" },
+        "after": { "type": "string", "description": "Id of an existing item to place this one after" },
+        "perm": { "type": "string", "description": "Hide the item from users without this permission" },
+        "count": { "type": "integer" }
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sem ligação · Offline</title>
+  <link rel="icon" href="assets/img/favicon.svg">
+  <!-- Shown by sw.js when a page is not saved on this device and there is no connection. Self-contained: no network needed. -->
+  <style>
+    :root { color-scheme: dark light; --bg: #0B1120; --surface: #131C31; --line: #1E293B; --ink: #E2E8F0; --muted: #94A3B8; --primary: #22D3EE; --accent: #E040FB; }
+    @media (prefers-color-scheme: light) { :root { --bg: #F8FAFC; --surface: #fff; --line: #DCE3EC; --ink: #0B1120; --muted: #475569; --primary: #0E7490; --accent: #A21CAF; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font: 500 17px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); display: grid; place-items: center; padding: 1.25rem; }
+    main { width: min(560px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem; }
+    .brand { font: 700 1.4rem/1 ui-monospace, Consolas, monospace; }
+    .brand b { color: var(--primary); font-weight: 400; }
+    h1 { font-size: 1.4rem; margin: 1rem 0 .4rem; }
+    p { color: var(--muted); margin: 0 0 1rem; }
+    ul { list-style: none; padding: 0; margin: 0 0 1rem; }
+    li a { display: block; padding: .7rem .9rem; margin-bottom: .5rem; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none; font-weight: 700; }
+    li a small { display: block; color: var(--muted); font-weight: 500; }
+    li a:hover, li a:focus-visible { border-color: var(--primary); }
+    button { font: inherit; font-weight: 700; padding: .6rem 1.2rem; border-radius: 12px; border: 0; color: #0B1120; background: linear-gradient(120deg, var(--primary), var(--accent)); cursor: pointer; min-height: 44px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand" aria-label="SP"><b>&lt;</b>SP<b>/&gt;</b></div>
+    <h1 data-pt="Estás sem ligação" data-en="You are offline">Estás sem ligação</h1>
+    <p data-pt="Esta página não está guardada neste aparelho. O progresso que fizeres nas aulas guardadas é enviado quando a ligação voltar." data-en="This page is not saved on this device. Progress you make in saved lessons is sent when the connection comes back.">Esta página não está guardada neste aparelho.</p>
+    <div id="saved" hidden>
+      <p><strong data-pt="Aulas guardadas para ver sem rede:" data-en="Lessons saved for offline:">Aulas guardadas para ver sem rede:</strong></p>
+      <ul id="list"></ul>
+    </div>
+    <button type="button" onclick="location.reload()" data-pt="Tentar de novo" data-en="Try again">Tentar de novo</button>
+  </main>
+  <script>
+    (function () {
+      var lang = (document.cookie.match(/(?:^|; )lang=([a-z]{2})/) || [])[1] || (navigator.language || 'pt').slice(0, 2);
+      if (lang !== 'pt') lang = 'en';
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-pt]').forEach(function (el) { el.textContent = el.getAttribute('data-' + lang); });
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem('sp.offline') || '{}'); } catch (e) {}
+      var list = document.getElementById('list');
+      Object.keys(saved).forEach(function (k) {
+        var s = saved[k], li = document.createElement('li'), a = document.createElement('a'), small = document.createElement('small');
+        a.href = s.url; a.textContent = s.title; small.textContent = s.course || '';
+        a.appendChild(small); li.appendChild(a); list.appendChild(li);
+      });
+      document.getElementById('saved').hidden = !list.children.length;
+    })();
+  </script>
+</body>
+</html>

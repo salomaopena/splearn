@@ -1,0 +1,52 @@
+name: 🐞 Erro · Bug
+description: Algo não funciona como devia. · Something does not work as it should.
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado! Antes de enviar, procura se já existe uma issue igual. **Falhas de segurança não vão aqui:** vê o `SECURITY.md`.
+        Thank you! Search for an existing issue first. **Security problems do not go here:** see `SECURITY.md`.
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu? · What happened?
+      description: E o que esperavas que acontecesse. · And what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir · Steps to reproduce
+      placeholder: |
+        1. Entrar como aluno@demo.local
+        2. Abrir Aulas → 2-3
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Papel da conta · Account role
+      options: [aluno · student, formador · teacher, administrador · admin, sem sessão · signed out]
+  - type: dropdown
+    id: device
+    attributes:
+      label: Dispositivo · Device
+      multiple: true
+      options: [Telemóvel Android · Android phone, iPhone, Tablet, Computador · Desktop]
+  - type: input
+    id: browser
+    attributes:
+      label: Navegador e versão · Browser and version
+      placeholder: Chrome 131, Safari iOS 18, …
+  - type: input
+    id: version
+    attributes:
+      label: Versão ou commit · Version or commit
+      description: "`version` em config/app.php · in config/app.php"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Mensagens de erro, capturas de ecrã · Error messages, screenshots
+      description: Consola do navegador, registo de erros do PHP. Retira dados pessoais. · Browser console, PHP error log. Remove personal data.

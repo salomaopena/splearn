@@ -1,0 +1,51 @@
+/* CTF challenges plugin. Mobile first; the scoreboard moves to the right on wide screens. */
+.ctf { display: grid; gap: var(--block); }
+@media (min-width: 992px) { .ctf { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } }
+.ctf-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--block); margin-bottom: var(--block); }
+.ctf-stat { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: var(--pad-y) var(--pad); display: grid; }
+.ctf-stat strong { font-size: 1.5rem; line-height: 1.1; font-family: var(--mono); }
+.ctf-stat span { color: var(--muted); font-size: .85rem; }
+.ctf-cat { margin-bottom: var(--block); }
+.ctf-cat:last-child { margin-bottom: 0; }
+.ctf-cat__title { text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .6rem; }
+.ctf-grid { display: grid; gap: var(--block); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.ctf-card { display: grid; gap: .35rem; padding: var(--pad); text-decoration: none; color: inherit; position: relative; transition: border-color .15s, transform .15s; }
+.ctf-card:hover, .ctf-card:focus-visible { border-color: var(--primary); transform: translateY(-1px); }
+.ctf-card__pts { font-family: var(--mono); font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+.ctf-card__pts small { font-size: .7rem; color: var(--muted); font-weight: 400; }
+.ctf-card__title { font-size: 1rem; }
+.ctf-card__meta { display: flex; flex-wrap: wrap; gap: .25rem .75rem; color: var(--muted); font-size: .85rem; }
+.ctf-card.is-solved { border-color: color-mix(in srgb, var(--primary) 55%, var(--line)); background: color-mix(in srgb, var(--primary) 7%, var(--surface)); }
+.ctf-card.is-draft { border-style: dashed; }
+.ctf-card__ok, .ctf-flag__ok { color: var(--primary); font-weight: 600; }
+.ctf-badge { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 999px; padding: .1rem .55rem; color: var(--muted); }
+.ctf-badge--draft { border-style: dashed; }
+.ctf-rank { list-style: none; margin: 0; padding: 0; }
+.ctf-rank li { display: flex; align-items: center; gap: .75rem; padding: .6rem var(--pad); border-top: 1px solid var(--line); }
+.ctf-rank li:first-child { border-top: 0; }
+.ctf-rank li.is-me { background: color-mix(in srgb, var(--primary) 9%, transparent); font-weight: 600; }
+.ctf-rank__n { width: 1.75rem; text-align: right; font-family: var(--mono); color: var(--muted); }
+.ctf-rank li:nth-child(-n+3) .ctf-rank__n { color: var(--accent); font-weight: 700; }
+.ctf-rank__who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctf-rank__pts { font-family: var(--mono); }
+.ctf-board__privacy { border-top: 1px solid var(--line); font-size: .9rem; }
+.ctf--one { align-items: start; }
+@media (min-width: 992px) { .ctf--one { grid-template-columns: minmax(0, 1fr) 360px; } }
+.ctf-one__head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-bottom: 1rem; }
+.ctf-one__head h2 { flex-basis: 100%; }
+.ctf-one__pts { color: var(--muted); font-family: var(--mono); font-size: .9rem; }
+.ctf-one__body { margin-bottom: 1rem; }
+.ctf-one__body code, .ctf-hint code { overflow-wrap: anywhere; }
+.ctf-side { display: grid; gap: var(--block); }
+.ctf-flag__form { display: flex; gap: .5rem; margin-bottom: .4rem; }
+.ctf-flag__form .form-control { flex: 1; min-width: 0; font-family: var(--mono); }
+.ctf-hints ol { padding-left: 1.2rem; margin: 0; display: grid; gap: .6rem; }
+.ctf-hint p:last-child { margin-bottom: 0; }
+.ctf-edit__grid { display: grid; gap: 1rem; }
+@media (min-width: 768px) { .ctf-edit__grid { grid-template-columns: 1fr 1fr; } .ctf-edit__wide { grid-column: 1 / -1; } }
+.ctf-edit__hints { margin: 1.5rem 0 0; display: grid; gap: .75rem; }
+.ctf-edit__hint { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; }
+.ctf-edit__hint textarea { flex: 1 1 16rem; min-width: 0; }
+.ctf-edit__cost { display: grid; gap: .2rem; font-size: .85rem; color: var(--muted); }
+.ctf-edit__cost .form-control { width: 6.5rem; }
+.ctf-edit__foot { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }

@@ -1,0 +1,6 @@
+# Blank issues are off: every issue starts from a form below.
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Falha de segurança · Security vulnerability
+    url: https://docs.github.com/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability
+    about: Não abras uma issue pública. Usa "Security → Report a vulnerability" (ver SECURITY.md). · Do not open a public issue; report it privately (see SECURITY.md).

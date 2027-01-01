@@ -1,0 +1,24 @@
+{
+  "$schema": "../plugin.schema.json",
+  "id": "ctf",
+  "name": { "pt": "Desafios CTF", "en": "CTF challenges" },
+  "description": {
+    "pt": "Desafios práticos de segurança (Capture the Flag) em cada curso: o aluno descobre a flag no laboratório e submete-a. Pontos, pistas com custo, tentativas limitadas e classificação com nomes discretos.",
+    "en": "Hands-on security challenges (Capture the Flag) in each course: students find the flag in the lab and submit it. Points, hints that cost points, limited tries and a scoreboard with discreet names."
+  },
+  "version": "1.0.0",
+  "requires": { "core": "0.10.0" },
+  "license": "AGPL-3.0-or-later",
+  "author": "SP.learn",
+  "edition": "community",
+  "entry": { "php": "plugin.php" },
+  "permissions": {
+    "ctf.manage": ["teacher"]
+  },
+  "menus": {
+    "tabs": [
+      { "id": "challenges", "label": "ctf.tab", "icon": "bi-flag", "page": "index", "after": "quizzes" }
+    ]
+  },
+  "events": []
+}

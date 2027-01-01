@@ -1,0 +1,18 @@
+{
+  "glossary.tab": "Glossário",
+  "glossary.title": "Glossário do curso",
+  "glossary.search": "Procurar termo",
+  "glossary.empty": "Ainda não há termos neste glossário.",
+  "glossary.no_match": "Nenhum termo corresponde à pesquisa.",
+  "glossary.add_title": "Novo termo",
+  "glossary.term": "Termo",
+  "glossary.definition": "Definição",
+  "glossary.add": "Adicionar",
+  "glossary.delete": "Apagar",
+  "glossary.delete_ask": "Apagar o termo «:term»?",
+  "glossary.added": "Termo adicionado.",
+  "glossary.deleted": "Termo apagado.",
+  "glossary.err_term": "Escreve um termo (até 120 caracteres).",
+  "glossary.err_def": "Escreve uma definição (até 2000 caracteres).",
+  "glossary.err_exists": "Esse termo já existe."
+}

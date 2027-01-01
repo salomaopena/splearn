@@ -1,0 +1,23 @@
+name: 🌍 Tradução · Translation
+description: Nova língua ou correção de textos. · A new language or a text correction.
+labels: [i18n]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Língua · Language
+      placeholder: "ex.: Umbundu (umb), Kimbundu (kmb), English (en)"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Tipo · Kind
+      options: [Nova língua · New language, Correção · Correction, Legendas de um curso · Course captions]
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Detalhes · Details
+      description: Para correções, a chave (ex. `lesson.notes`) e o texto proposto. · For corrections, the key (e.g. `lesson.notes`) and the proposed text.

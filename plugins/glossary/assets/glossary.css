@@ -1,0 +1,11 @@
+/* Glossary plugin */
+.glossary { display: grid; gap: var(--block); }
+@media (min-width: 992px) { .glossary--edit { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; } }
+.glossary__list { list-style: none; margin: 0; padding: 0; }
+.glossary__item { padding: var(--pad-y) var(--pad); border-top: 1px solid var(--line); display: flex; gap: .75rem; align-items: flex-start; }
+.glossary__item:first-child { border-top: 0; }
+.glossary__item dfn { font-style: normal; font-weight: 700; font-size: 1.15rem; color: var(--primary); display: block; }
+.glossary__item p { margin: .2rem 0 0; white-space: pre-line; }
+.glossary__item form { margin-left: auto; }
+.glossary__form { padding: var(--pad); }
+.glossary__form h2 { font-size: 1.2rem; }

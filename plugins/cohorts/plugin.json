@@ -1,0 +1,24 @@
+{
+  "$schema": "../plugin.schema.json",
+  "id": "cohorts",
+  "name": { "pt": "Turmas e calendário", "en": "Class groups and calendar" },
+  "description": {
+    "pt": "Turmas dentro de um curso, com datas próprias e um mentor. Cada aluno tem uma agenda (fim de cada módulo, avaliações) que pode subscrever no Google Calendar ou no Outlook (iCal).",
+    "en": "Class groups inside a course, with their own dates and a mentor. Each student gets a schedule (module deadlines, quizzes) to subscribe to in Google Calendar or Outlook (iCal)."
+  },
+  "version": "1.0.0",
+  "requires": { "core": "0.10.0" },
+  "license": "AGPL-3.0-or-later",
+  "author": "SP.learn",
+  "edition": "community",
+  "entry": { "php": "plugin.php" },
+  "permissions": {
+    "cohorts.manage": ["teacher"]
+  },
+  "menus": {
+    "tabs": [
+      { "id": "schedule", "label": "cohorts.tab", "icon": "bi-calendar-week", "page": "index", "after": "quizzes" }
+    ]
+  },
+  "events": ["course.dates"]
+}

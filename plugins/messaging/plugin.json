@@ -1,0 +1,25 @@
+{
+  "$schema": "../plugin.schema.json",
+  "id": "messaging",
+  "name": { "pt": "Avisos no telemóvel", "en": "Phone alerts" },
+  "description": {
+    "pt": "Envia as notificações da plataforma (inscrições, certificados, lembretes, respostas…) para o Telegram ou o WhatsApp de quem ligar a sua conta.",
+    "en": "Sends the platform's notifications (enrolments, certificates, reminders, replies…) to the Telegram or WhatsApp of whoever links their account."
+  },
+  "version": "1.0.0",
+  "requires": { "core": "0.10.0" },
+  "license": "AGPL-3.0-or-later",
+  "author": "SP.learn",
+  "edition": "community",
+  "entry": { "php": "plugin.php" },
+  "permissions": {
+    "messaging.admin": []
+  },
+  "menus": {
+    "drawer": [
+      { "id": "phone", "label": "messaging.menu", "icon": "bi-phone-vibrate", "page": "index", "after": "device" },
+      { "id": "admin", "label": "messaging.admin_menu", "icon": "bi-send", "page": "admin", "after": "admin_mail", "perm": "messaging.admin" }
+    ]
+  },
+  "events": ["notification.created"]
+}

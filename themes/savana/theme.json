@@ -1,0 +1,21 @@
+{
+  "$schema": "../theme.schema.json",
+  "id": "savana",
+  "name": { "pt": "Savana", "en": "Savanna" },
+  "description": {
+    "pt": "Tons de terra: âmbar e terracota. Só muda as cores, por isso é um bom ponto de partida para criar um tema.",
+    "en": "Earth tones: amber and terracotta. It only changes colours, so it is a good starting point for a new theme."
+  },
+  "version": "1.0.0",
+  "requires": { "core": "0.4.0" },
+  "license": "AGPL-3.0-or-later",
+  "author": "SP.learn",
+  "edition": "community",
+  "styles": ["theme.css"],
+  "default_scheme": "dark",
+  "theme_color": "#17120E",
+  "swatches": {
+    "dark": ["#17120E", "#241D17", "#F5A524", "#E2553A"],
+    "light": ["#FBF7F1", "#FFFFFF", "#9A5B00", "#B23A22"]
+  }
+}

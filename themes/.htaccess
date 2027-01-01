@@ -1,0 +1,5 @@
+# theme.json is read by PHP only. Theme CSS, fonts and images can be served.
+Require all denied
+<FilesMatch "\.(css|svg|png|jpe?g|webp|avif|ico|woff2?)$">
+    Require all granted
+</FilesMatch>

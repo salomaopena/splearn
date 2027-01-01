@@ -1,0 +1,77 @@
+# Runs on every push to main and every pull request:
+#   1. tools/check.php  → PHP syntax, translations (JSON), plugin manifests
+#   2. database/install.php on MariaDB (twice: migrations must be safe to re-run)
+#   3. tools/smoke.php  → sign-in, roles, CSRF, progress API, plugins, over real HTTP
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.4', '8.5']
+
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    env:
+      SP_DB_HOST: 127.0.0.1
+      SP_DB_PORT: 3306
+      SP_DB_NAME: sp_elearning
+      SP_DB_USER: root
+      SP_DB_PASS: root
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_mysql, intl, sodium, curl, mbstring
+          coverage: none
+
+      - name: Static checks
+        run: php tools/check.php
+
+      - name: Install database (demo accounts)
+        run: |
+          php database/install.php --demo
+          php database/install.php          # second run must change nothing
+
+      - name: Enable the example plugin
+        run: php tools/plugins.php enable glossary
+
+      - name: Start PHP server
+        run: |
+          php -S 127.0.0.1:8000 -t . > server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs -o /dev/null http://127.0.0.1:8000/auth/login.php && exit 0; sleep 1; done
+          echo "Server did not start"; cat server.log; exit 1
+
+      - name: Smoke test
+        run: php tools/smoke.php http://127.0.0.1:8000 --glossary --write
+
+      - name: Server log
+        if: failure()
+        run: cat server.log

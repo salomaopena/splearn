@@ -1,0 +1,40 @@
+name: 💡 Ideia · Feature request
+description: Propor uma funcionalidade ou melhoria. · Suggest a feature or an improvement.
+labels: [enhancement, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Vê primeiro o [roteiro](../blob/main/docs/ROADMAP.md): a ideia pode já estar prevista.
+        Check the [roadmap](../blob/main/docs/ROADMAP.md) first: it may already be planned.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Que problema resolve? · What problem does it solve?
+      description: Quem tem o problema (aluno, formador, escola) e em que situação. · Who has the problem and when.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta · Proposal
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Onde encaixa? · Where does it fit?
+      options:
+        - Núcleo · Core
+        - Plugin
+        - Tema · Theme
+        - Curso · Course content
+        - Não sei · Not sure
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmações · Checks
+      options:
+        - label: Funciona num telemóvel e com pouca rede. · It works on a phone and on a slow network.
+        - label: Não acrescenta bibliotecas pesadas (se acrescentar, explico porquê). · It adds no heavy dependency (or I explain why).
+        - label: Estaria disposto/a a ajudar a implementar. · I would help implement it.
