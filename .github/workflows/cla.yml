@@ -1,40 +1,97 @@
 # Asks every new contributor to sign CLA.md once, with a comment on the pull request.
-# Signatures are stored in signatures/version1/cla.json on the branch below.
-# That branch must exist and must NOT be protected (the action commits to it).
+# Signatures are stored in signatures/version1/cla.json on the "cla-signatures" branch, which must NOT be protected.
+# The result is the commit status "CLA" on the last commit of the pull request.
+#
+# Security: both events run this file from main, with a token that can write. Never check out or run code
+# from the pull request here. (GitHub blocks pull_request_target on public repositories by default.)
 name: CLA
 
 on:
-  issue_comment:
+  workflow_run:            # a pull request was opened or updated: its CI run starts
+    workflows: [CI]
+    types: [requested]
+  issue_comment:           # someone signs, or asks for a new check with "recheck"
     types: [created]
-  pull_request_target:
-    types: [opened, closed, synchronize]
 
 permissions:
-  actions: write
-  contents: write        # store the signatures
-  pull-requests: write   # comment on the pull request
+  contents: write          # store the signatures
+  pull-requests: write     # comment on the pull request
   statuses: write
+
+concurrency:               # one at a time, so that two signatures never overwrite each other
+  group: cla
+  queue: max
 
 jobs:
   cla:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' ||
+      (github.event.issue.pull_request && (github.event.comment.body == 'recheck' ||
+      contains(github.event.comment.body, 'I have read the CLA Document and I hereby sign the CLA')))
     runs-on: ubuntu-latest
     steps:
-      - name: CLA Assistant
-        if: (github.event.comment.body == 'recheck' || github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA') || github.event_name == 'pull_request_target'
-        uses: contributor-assistant/github-action@v2.6.1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/github-script@v9
         with:
-          path-to-signatures: 'signatures/version1/cla.json'
-          path-to-document: '${{ github.server_url }}/${{ github.repository }}/blob/main/CLA.md'
-          branch: 'cla-signatures'
-          allowlist: 'salomaopena,dependabot[bot],github-actions[bot]'
-          custom-notsigned-prcomment: >-
-            Obrigado pela contribuição! Antes de a aceitarmos, pedimos que leias e assines o
-            [Acordo de Licença de Contribuidor](${{ github.server_url }}/${{ github.repository }}/blob/main/CLA.md).
-            Continuas dono do teu trabalho. Para assinar, responde com o comentário abaixo.
-            / Thank you! Before we can accept your contribution, please read and sign the
-            [Contributor License Agreement](${{ github.server_url }}/${{ github.repository }}/blob/main/CLA.md).
-            You keep ownership of your work. To sign, reply with the comment below.
-          custom-allsigned-prcomment: 'Todos os contribuidores assinaram o CLA. / All contributors have signed the CLA. ✅'
-          lock-pullrequest-aftermerge: false
+          script: |
+            const SENTENCE = 'I have read the CLA Document and I hereby sign the CLA';
+            const ALLOWED = ['salomaopena', 'dependabot[bot]', 'github-actions[bot]'];
+            const FILE = { ...context.repo, path: 'signatures/version1/cla.json' };
+            const MARK = '<!-- cla-check -->';
+            const event = context.payload;
+
+            // ---------- Which pull request? ----------
+            let pr;
+            if (event.workflow_run) {
+              const run = event.workflow_run;
+              const open = await github.paginate(github.rest.pulls.list, {
+                ...context.repo, state: 'open', head: `${run.head_repository.owner.login}:${run.head_branch}`, per_page: 100 });
+              pr = open.find(p => p.head.sha === run.head_sha);
+            } else {
+              pr = (await github.rest.pulls.get({ ...context.repo, pull_number: event.issue.number })).data;
+            }
+            if (!pr || pr.state !== 'open') return core.info('No open pull request for this event.');
+
+            // ---------- Who contributed? The author of the pull request and of each commit. ----------
+            const people = new Map([[pr.user.id, pr.user.login]]);
+            const unknown = new Set();   // commits whose e-mail belongs to no GitHub account
+            for (const c of await github.paginate(github.rest.pulls.listCommits, { ...context.repo, pull_number: pr.number, per_page: 100 })) {
+              if (c.author?.id) people.set(c.author.id, c.author.login);
+              else unknown.add(c.sha.slice(0, 7));
+            }
+
+            // ---------- Signatures ----------
+            const stored = (await github.rest.repos.getContent({ ...FILE, ref: 'cla-signatures' })).data;
+            const data = JSON.parse(Buffer.from(stored.content, 'base64').toString('utf8'));
+            const signed = id => data.signedContributors.some(s => s.id === id);
+            const comment = event.comment;
+            if (comment && comment.body.trim() === SENTENCE && people.has(comment.user.id) && !signed(comment.user.id)) {
+              const doc = (await github.rest.repos.getContent({ ...context.repo, path: 'CLA.md' })).data;
+              data.signedContributors.push({
+                name: comment.user.login, id: comment.user.id, comment_id: comment.id, created_at: comment.created_at,
+                repoId: event.repository.id, pullRequestNo: pr.number, document: doc.sha });   // the exact text that was signed
+              await github.rest.repos.createOrUpdateFileContents({
+                ...FILE, branch: 'cla-signatures', sha: stored.sha, message: `${comment.user.login} signed the CLA in #${pr.number}`,
+                content: Buffer.from(JSON.stringify(data, null, 2) + '\n').toString('base64') });
+            }
+
+            // ---------- Result ----------
+            const missing = [...people].filter(([id, login]) => !ALLOWED.includes(login) && !signed(id)).map(([, login]) => login);
+            const ok = !missing.length && !unknown.size;
+            const url = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/blob/main/CLA.md`;
+            await github.rest.repos.createCommitStatus({
+              ...context.repo, sha: pr.head.sha, context: 'CLA', state: ok ? 'success' : 'failure', target_url: url,
+              description: ok ? 'CLA assinado · CLA signed' : 'Falta assinar o CLA · CLA signature missing' });
+
+            const parts = [MARK];
+            if (ok) parts.push('Todos os contribuidores assinaram o CLA. / All contributors have signed the CLA. ✅');
+            if (missing.length) parts.push(
+              `Obrigado pela contribuição! Antes de a aceitarmos, pedimos que leias e assines o [Acordo de Licença de Contribuidor](${url}). O teu trabalho continua a ser teu. Para assinar, responde com um comentário que tenha só esta frase:`,
+              `Thank you! Before we can accept your contribution, please read and sign the [Contributor License Agreement](${url}). You keep ownership of your work. To sign, reply with a comment that has only this sentence:`,
+              '```\n' + SENTENCE + '\n```', 'Falta · Missing: ' + missing.map(m => '@' + m).join(', '));
+            if (unknown.size) parts.push(
+              `O e-mail destes commits não está ligado a nenhuma conta do GitHub: ${[...unknown].join(', ')}. Liga-o à tua conta e comenta \`recheck\`. / The e-mail of these commits belongs to no GitHub account. Add it to yours and comment \`recheck\`.`);
+            const body = parts.join('\n\n');
+            const all = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: pr.number, per_page: 100 });
+            const mine = all.find(c => c.user.login === 'github-actions[bot]' && c.body.startsWith(MARK));
+            if (mine && mine.body !== body) await github.rest.issues.updateComment({ ...context.repo, comment_id: mine.id, body });
+            if (!mine && !ok) await github.rest.issues.createComment({ ...context.repo, issue_number: pr.number, body });
