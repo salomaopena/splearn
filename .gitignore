@@ -30,6 +30,7 @@ storage/badge-key.pem
 /plugins/sis/
 /plugins/sso/
 /themes/escola-pro/
+/.git-plugins/
 
 # Plugin secrets (bot tokens, SSO client secrets, payment keys)
 config/messaging.local.php
