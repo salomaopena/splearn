@@ -14,6 +14,9 @@ require_once __DIR__ . '/course.php';
 const COURSE_HISTORY_KEEP = 20;
 const COURSE_MEDIA_MAX    = ['vtt' => 1_048_576, 'jpg' => 2_097_152, 'jpeg' => 2_097_152, 'png' => 2_097_152, 'webp' => 2_097_152,
                              'm4a' => 31_457_280, 'mp3' => 31_457_280];   // audio-only versions of the videos
+const COURSE_MEDIA_RE     = '/^[a-z0-9_-]{1,64}\.(vtt|jpg|png|webp|m4a|mp3|mp4|webm)$/';   // files the editor may delete
+const COURSE_VIDEO_TYPES  = ['mp4' => 'video/mp4', 'm4v' => 'video/mp4', 'webm' => 'video/webm'];
+const VIDEO_PART_MAX_AGE  = 3 * 86400;                                  // unfinished uploads are deleted after 3 days
 
 /** Encodes a course the way the repository keeps them (2-space indent, readable accents). */
 function course_json(array $course): string
@@ -105,7 +108,9 @@ function course_duplicate(string $from, string $slug, array $title): array
     mkdir("$dir/media", 0775, true);
     foreach (glob("$src/media/*") ?: [] as $file) {
         if (is_file($file)) {
-            copy($file, "$dir/media/" . basename($file));
+            $to = "$dir/media/" . basename($file);
+            // Videos can be very large and are never overwritten: both courses share the same file on disk when possible.
+            (preg_match('/\.(mp4|webm)$/i', $file) && @link($file, $to)) || copy($file, $to);
         }
     }
     file_put_contents("$dir/course.json", course_json($course));
@@ -228,6 +233,10 @@ function editor_from_post(array $post, array $saved): array
         }
         $video = (array) ($saved['videos'][$key] ?? []);              // keeps fields the editor does not show
         $video['src'] = trim((string) ($v['src'] ?? ''));
+        if ($yt = youtube_id($video['src'])) {                        // one form for every kind of YouTube link
+            $video['src'] = "https://www.youtube.com/watch?v=$yt";
+            $v['type']    = '';
+        }
         foreach (['type', 'duration', 'poster', 'audio', 'credit', 'credit_url'] as $f) {
             $val = trim((string) ($v[$f] ?? ''));
             if ($val !== '') {
@@ -542,6 +551,17 @@ function editor_media_list(string $slug): array
     return $files;
 }
 
+/** File name without extension, safe for media/: lowercase letters, digits, - and _ (accents removed). */
+function editor_safe_name(string $original): string
+{
+    $base = pathinfo($original, PATHINFO_FILENAME);
+    if (class_exists('Normalizer')) {
+        $base = preg_replace('/\p{Mn}+/u', '', Normalizer::normalize($base, Normalizer::FORM_D) ?: $base) ?? $base;   // "Inglês" → "Ingles"
+    }
+    $base = strtolower(preg_replace('/[^A-Za-z0-9_-]+/', '-', $base));
+    return substr(trim($base, '-') ?: 'file', 0, 60);
+}
+
 /** Saves an uploaded caption or image in the course's media folder. Returns [file name, null] or [null, error key]. */
 function editor_upload(string $slug, array $file): array
 {
@@ -569,14 +589,7 @@ function editor_upload(string $slug, array $file): array
     } elseif (!@getimagesize($file['tmp_name'])) {
         return [null, 'editor.err_upload_type'];
     }
-    // Safe name: lowercase letters, digits, - and _ (accents removed), same extension.
-    $base = pathinfo((string) $file['name'], PATHINFO_FILENAME);
-    if (class_exists('Normalizer')) {
-        $base = preg_replace('/\p{Mn}+/u', '', Normalizer::normalize($base, Normalizer::FORM_D)) ?? $base;   // "Inglês" → "Ingles"
-    }
-    $base = strtolower(preg_replace('/[^A-Za-z0-9_-]+/', '-', $base));
-    $base = trim($base, '-') ?: 'file';
-    $name = substr($base, 0, 60) . '.' . ($ext === 'jpeg' ? 'jpg' : $ext);
+    $name = editor_safe_name((string) $file['name']) . '.' . ($ext === 'jpeg' ? 'jpg' : $ext);
     $dir  = courses_dir() . "/$slug/media";
     if (!is_dir($dir)) {
         mkdir($dir, 0775, true);
@@ -589,11 +602,132 @@ function editor_upload(string $slug, array $file): array
 
 function editor_media_delete(string $slug, string $name): bool
 {
-    if (!preg_match('/^[a-z0-9_-]{1,60}\.(vtt|jpg|png|webp|m4a|mp3)$/', $name)) {
+    if (!preg_match(COURSE_MEDIA_RE, $name)) {
         return false;
     }
     $file = courses_dir() . "/$slug/media/$name";
     return is_file($file) && unlink($file);
+}
+
+/** True when a video of the course plays this media file: it must not be deleted. */
+function editor_media_in_use(array $course, string $name): bool
+{
+    foreach ($course['videos'] ?? [] as $v) {
+        if (in_array("media/$name", [$v['src'] ?? null, $v['audio'] ?? null], true)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* ---------- Video uploads in pieces (api/video-upload.php, assets/js/video-upload.js) ----------
+   A video is sent in small pieces, so it works on hosting with a small upload limit, and continues where it
+   stopped when the connection drops. The pieces are joined in storage/video-uploads/ and the file only
+   reaches the course folder when it is complete. */
+
+/** Largest piece the browser may send: 2 MB, or less when PHP accepts less. */
+function video_piece_max(): int
+{
+    $limits = [2_097_152];
+    foreach (['upload_max_filesize', 'post_max_size'] as $key) {
+        $bytes = ini_parse_quantity((string) ini_get($key));
+        if ($bytes > 0) {
+            $limits[] = (int) ($bytes * .9);                            // room for the other form fields
+        }
+    }
+    return max(65_536, min($limits));
+}
+
+/**
+ * Checks a video before it is sent and finds its unfinished copy.
+ * Returns [['part' => path, 'ext' => ..., 'size' => bytes, 'offset' => bytes already here], null] or [null, error key].
+ */
+function video_upload_open(int $userId, string $slug, string $name, int $size, string $modified): array
+{
+    $max = (int) (config('app')['video_max_mb'] ?? 0) * 1_048_576;
+    $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+    if (!isset(COURSE_VIDEO_TYPES[$ext])) {
+        return [null, 'editor.err_video_type'];
+    }
+    if ($size < 1 || $size > $max) {
+        return [null, 'editor.err_video_size'];
+    }
+    $dir = APP_ROOT . '/storage/video-uploads';
+    if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+        return [null, 'editor.err_not_writable'];
+    }
+    foreach (glob("$dir/*.part") ?: [] as $old) {
+        if ((int) @filemtime($old) < time() - VIDEO_PART_MAX_AGE) {
+            @unlink($old);
+        }
+    }
+    // The same person choosing the same file again continues the same upload.
+    $part   = $dir . '/' . hash('sha256', implode('|', [$userId, $slug, $name, $size, $modified])) . '.part';
+    $offset = is_file($part) ? (int) filesize($part) : 0;
+    $free   = @disk_free_space($dir);
+    if ($free !== false && $free < $size - $offset + 52_428_800) {       // always leave 50 MB free
+        return [null, 'editor.err_video_space'];
+    }
+    return [['part' => $part, 'ext' => $ext === 'm4v' ? 'mp4' : $ext, 'size' => $size, 'offset' => $offset], null];
+}
+
+/** Adds a piece. Returns [new offset, null], or [current offset, error key] ('offset' = not the piece expected). */
+function video_upload_append(array $up, int $offset, string $pieceFile): array
+{
+    $out = @fopen($up['part'], 'c+b');
+    if (!$out) {
+        return [$up['offset'], 'editor.err_not_writable'];
+    }
+    flock($out, LOCK_EX);
+    $have  = (int) fstat($out)['size'];
+    $piece = (int) filesize($pieceFile);
+    $error = null;
+    if ($offset !== $have) {
+        $error = 'offset';                                              // e.g. the answer to the last piece was lost
+    } elseif ($piece < 1 || $have + $piece > $up['size']) {
+        $error = 'editor.err_upload';
+    } elseif ($have === 0 && !video_signature_ok($pieceFile, $up['ext'])) {
+        $error = 'editor.err_video_type';                               // found out at the first piece, not after 500 MB
+    } else {
+        $in = fopen($pieceFile, 'rb');
+        fseek($out, $have);
+        if (stream_copy_to_stream($in, $out) !== $piece || !fflush($out)) {
+            ftruncate($out, $have);
+            $error = 'editor.err_not_writable';
+        } else {
+            $have += $piece;
+        }
+        fclose($in);
+    }
+    flock($out, LOCK_UN);
+    fclose($out);
+    return [$have, $error];
+}
+
+/** The first bytes of an MP4 ("ftyp") or WebM (EBML) file. */
+function video_signature_ok(string $file, string $ext): bool
+{
+    $head = (string) file_get_contents($file, false, null, 0, 12);
+    return $ext === 'webm' ? str_starts_with($head, "\x1A\x45\xDF\xA3") : substr($head, 4, 4) === 'ftyp';
+}
+
+/** Moves a complete video to the course's media folder, never over another file. Returns [file name, null] or [null, error key]. */
+function video_upload_finish(array $up, string $slug, string $original): array
+{
+    $dir = courses_dir() . "/$slug/media";
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+    $base = editor_safe_name($original);
+    $name = "$base.{$up['ext']}";
+    for ($n = 2; file_exists("$dir/$name"); $n++) {
+        $name = "$base-$n.{$up['ext']}";
+    }
+    if (!is_writable($dir) || !@rename($up['part'], "$dir/$name")) {
+        return [null, 'editor.err_not_writable'];
+    }
+    @chmod("$dir/$name", 0664);
+    return [$name, null];
 }
 
 /** How many students have started each lesson (shown before deleting a lesson). */

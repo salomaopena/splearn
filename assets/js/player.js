@@ -1,6 +1,6 @@
 /* =========================================================
    SP lesson player
-   - custom controls on a native <video> (keyboard, touch, fullscreen, PiP, captions, speed)
+   - custom controls on a native <video>, or YouTube through assets/js/youtube.js (keyboard, touch, fullscreen, PiP, captions, speed)
    - resume position, auto-complete at 90 %, "up next" countdown
    - progress, notes and preferences saved through api/progress.php (MySQL),
      or in localStorage when the page has no API (database not set up)
@@ -454,6 +454,7 @@
 
   function resume() {
     var t = +backend.position || 0;
+    if (video.currentTime > 0 && Math.abs(video.currentTime - t) > 3) return;      // opened at the time of a note or question
     if (t > 5 && t < video.duration - 5) {
       video.currentTime = t;
       toast(L.resumed.replace(':t', fmtTime(t)) + ' <button type="button" id="btnRestart">↺</button>', 5000);
@@ -481,7 +482,10 @@
   });
   video.addEventListener('seeking', function () { lastT = null; });
   video.addEventListener('pause', function () { if (!video.ended) savePosition(false); });
-  window.addEventListener('pagehide', function () { if (!video.ended) savePosition(true); });
+  window.addEventListener('pagehide', function () {
+    // Video never loaded (data saver, text mode, YouTube not started): keep the saved position, do not send 0.
+    if (!video.ended) savePosition(true, isFinite(video.duration) ? undefined : +backend.position || 0);
+  });
 
   /* ---------- Up next ---------- */
   var endEl = $('playerEnd');

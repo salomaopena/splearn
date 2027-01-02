@@ -28,7 +28,7 @@
         "type": "object",
         "required": ["src"],
         "properties": {
-          "src": { "$ref": "#/$defs/file" },
+          "src": { "$ref": "#/$defs/file", "description": "File in media/, direct https address of an MP4 or WebM, or the address of a YouTube video." },
           "type": { "type": "string", "examples": ["video/mp4", "video/webm"] },
           "poster": { "$ref": "#/$defs/file" },
           "audio": { "$ref": "#/$defs/file", "description": "Audio-only version (.m4a or .mp3) for students with little data: offered as \"Audio only\" on the lesson." },

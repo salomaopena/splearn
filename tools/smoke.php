@@ -397,6 +397,53 @@ if (!$writeCourses) {
         $teacher->request("pages/course-edit.php?course=$slug", $good);      // same, stale revision
         check(str_contains($teacher->last['body'], 'ed-errors') && sha1_file("$dir/course.json") !== $before, 'a stale revision is refused');
 
+        // Video upload in pieces: refused without rights, resumes, checks the content, and the file ends up in media/.
+        $video = "\0\0\0\x18ftypmp42" . random_bytes(70_000);
+        $tmp   = tempnam(sys_get_temp_dir(), 'spv');
+        $up    = function (Client $who, array $more, ?string $bytes = null, string $name = 'Aula nº 1.mp4') use ($slug, $token, $video, $tmp): array {
+            if ($bytes !== null) {
+                file_put_contents($tmp, $bytes);
+                $more['piece'] = new CURLFile($tmp, 'application/octet-stream', 'piece');
+            }
+            $code = $who->request('api/video-upload.php', $more + ['csrf' => $token, 'course' => $slug, 'name' => $name, 'size' => (string) strlen($video), 'modified' => '1']);
+            return [$code, json_decode($who->last['body'], true) ?? []];
+        };
+        check($up($guest, [])[0] === 401 && $up($student, [])[0] === 403, 'only course editors can upload videos');
+        check($up($teacher, ['csrf' => 'bad'])[0] === 403 && $up($teacher, ['course' => '../x'])[0] === 404, 'video upload needs CSRF and a real course');
+        check($up($teacher, [], null, 'aula.php')[0] === 422 && $up($teacher, ['size' => '99999999999999'])[0] === 422, 'other file types and huge videos are refused');
+        check($up($teacher, ['offset' => '0'], '<?php echo 1; // not a video')[0] === 422, 'a file that is not a video is refused at the first piece');
+        [$c1, $r1] = $up($teacher, ['offset' => '0'], substr($video, 0, 40_000));
+        [$c2, $r2] = $up($teacher, ['offset' => '0'], substr($video, 0, 40_000));
+        check($c1 === 200 && $r1['offset'] === 40_000 && $c2 === 409 && $r2['offset'] === 40_000, 'a repeated piece is not added twice');
+        check(($up($teacher, [])[1]['offset'] ?? 0) === 40_000 && !glob("$dir/media/*.mp4"), 'an interrupted upload knows where to continue, and is not in the course yet');
+        [$c3, $r3] = $up($teacher, ['offset' => '40000'], substr($video, 40_000));
+        $file = $r3['file'] ?? '-';
+        check($c3 === 200 && preg_match('#^media/[a-z0-9_-]+\.mp4$#', $file) && @file_get_contents("$dir/$file") === $video, 'the finished video is identical and has a safe name');
+        unlink($tmp);
+
+        // The uploaded video in one lesson; a file in use cannot be deleted. Then a YouTube address.
+        $saveVideo = function (string $src) use ($teacher, $slug, $dir, $token): array {
+            $teacher->request("pages/course-edit.php?course=$slug");
+            preg_match('/name="rev" value="([0-9a-f]*)"/', $teacher->last['body'], $m);
+            $f = editor_form(json_decode(file_get_contents("$dir/course.json"), true), $token, $m[1] ?? '', 'save');
+            $f['videos'][array_key_first($f['videos'])]['src'] = $src;
+            $teacher->request("pages/course-edit.php?course=$slug", $f);
+            return $f;
+        };
+        $f = $saveVideo($file);
+        $f['action'] = 'del_media:' . basename($file);
+        $teacher->request("pages/course-edit.php?course=$slug", $f);
+        check(is_file("$dir/$file") && str_contains($teacher->last['body'], 'ed-errors'), 'a video in use cannot be deleted');
+        $saveVideo('https://youtu.be/aqz-KE-bpKQ?t=3');
+        $teacher->request("pages/lessons.php?course=$slug");
+        check($teacher->clean() && str_contains($teacher->last['body'], 'data-youtube="aqz-KE-bpKQ"') && str_contains($teacher->last['body'], 'assets/js/youtube.js')
+              && !str_contains($teacher->last['body'], 'youtube.com/embed'), 'a YouTube address plays as a lesson, and loads nothing from YouTube before play');
+        $before = sha1_file("$dir/course.json");
+        $f = $saveVideo('https://www.youtube.com/@some-channel');
+        check(sha1_file("$dir/course.json") === $before, 'a YouTube address that is not a video is refused');
+        $teacher->request("pages/course-edit.php?course=$slug", ['action' => 'del_media:' . basename($file)] + $f);
+        check(!is_file("$dir/$file"), 'a video no longer in use can be deleted');
+
         // Enrollment with approval, on the throwaway course: request → approve → access → remove.
         $teacher->request("pages/course-edit.php?course=$slug");
         preg_match('/name="rev" value="([0-9a-f]*)"/', $teacher->last['body'], $m);

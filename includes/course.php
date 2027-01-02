@@ -54,6 +54,7 @@ function course_errors(mixed $c, string $folder): array
     if (!$videos) $err[] = 'videos: at least one video';
     foreach ($videos as $vid => $v) {
         if (!$path($v['src'] ?? null))                                   $err[] = "videos.$vid.src: a URL or a path inside the course folder";
+        elseif (preg_match('~^https?://([a-z-]+\.)*(youtube(-nocookie)?\.com|youtu\.be)(/|$)~i', $v['src']) && !youtube_id($v['src'])) $err[] = "videos.$vid.src: not the address of a YouTube video (playlists and channels are not accepted)";
         if (isset($v['duration']) && !preg_match('/^(\d+:)?\d{1,2}:\d{2}$/', (string) $v['duration'])) $err[] = "videos.$vid.duration: m:ss or h:mm:ss";
         if (isset($v['poster']) && !$path($v['poster']))                $err[] = "videos.$vid.poster: a URL or a path";
         if (isset($v['audio']) && !$path($v['audio']))                  $err[] = "videos.$vid.audio: a URL or a path";
@@ -184,6 +185,12 @@ function course_asset(array $course, ?string $path): ?string
         return null;
     }
     return preg_match('#^https?://#', $path) ? $path : url('courses/' . $course['slug'] . '/' . ltrim($path, '/'));
+}
+
+/** Video id when the address is a YouTube video (watch, youtu.be, shorts, live or embed), or null. */
+function youtube_id(?string $src): ?string
+{
+    return preg_match('~^https?://(?:(?:www\.|m\.|music\.)?youtube(?:-nocookie)?\.com/(?:watch\?(?:[^#]*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])~', (string) $src, $m) ? $m[1] : null;
 }
 
 /** All lessons in order, each with its module number (1-based) and position. */

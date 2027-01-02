@@ -109,10 +109,16 @@ Depois:
 
 ## Vídeos
 
-- **Ficheiros pequenos** (até algumas dezenas de MB) podem ficar em `media/`. O `.gitignore` já deixa os `.mp4`/`.webm` fora do git, por isso copia-os para o servidor à parte.
-- **Ficheiros grandes**: usa um serviço de alojamento de vídeo ou de ficheiros e põe o endereço `https://…` em `src`.
+O `src` de um vídeo pode ser:
+
+- **Um ficheiro enviado no editor** (MP4 com H.264, ou WebM). O botão «Enviar vídeo» manda o ficheiro aos bocados, por isso funciona em alojamentos com limites baixos de `upload_max_filesize`, e continua onde parou se a rede falhar. O endereço, o tipo e a duração ficam preenchidos; falta só guardar o curso. O tamanho máximo é `video_max_mb` em `config/app.php` (500 MB; `0` desliga os envios). Os envios a meio ficam em `storage/video-uploads/` e são apagados ao fim de 3 dias.
+- **Um vídeo do YouTube**: cola o endereço do vídeo (`watch?v=`, `youtu.be`, `shorts` ou `live`; listas e canais não). Serve para vídeos públicos ou não listados que permitam incorporação. O progresso, as notas, a transcrição (se houver `captions`) e a conclusão aos 90 % funcionam como nos outros. Não dá para guardar sem rede, e nada é pedido ao YouTube antes de o aluno carregar em reproduzir.
+- **Outro endereço** `https://…` direto para um ficheiro `.mp4` ou `.webm`, ou um ficheiro copiado para `media/`.
+
+Os `.mp4`/`.webm` ficam fora do git (`.gitignore`): ao mudar de servidor, copia a pasta `media/` à parte.
+
 - Para quem tem pouca rede, prefere vídeos de 480p a 720p com boa compressão, e dá sempre **legendas**: muita gente vê sem som ou em ambientes barulhentos.
-- `duration` (`m:ss`) aparece antes de o vídeo carregar. Escreve a duração real.
+- `duration` (`m:ss`) aparece antes de o vídeo carregar. Escreve a duração real (nos vídeos do YouTube tem de ser à mão).
 
 ### Legendas
 

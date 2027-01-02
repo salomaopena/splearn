@@ -34,6 +34,10 @@ return [
     'default_lang'  => 'pt',
     'fallback_lang' => 'en',
 
+    // Largest video a teacher can upload in the course editor, in MB (0 = uploads off). It is sent in small pieces,
+    // so it does not depend on PHP's upload_max_filesize. Mind the disk space of your hosting.
+    'video_max_mb' => 500,
+
     // Accounts
     'allow_registration' => true,     // false: only an admin creates accounts
     'reset_minutes'      => 60,       // how long a password reset link works
