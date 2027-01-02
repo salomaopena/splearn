@@ -2,7 +2,7 @@
 
 > **English summary.** Each course is a folder `courses/<slug>/` with a `course.json` file (schema: `courses/course.schema.json`) and its own `media/` folder for captions and images. Teachers and admins create and edit courses in the interface (the "Edit course" tab, `pages/course-edit.php`) or with `php tools/courses.php new <slug>`; the editor validates the course before saving, keeps the previous version in `storage/course-history/` and never changes lesson ids. Students who complete every lesson get a certificate with a public verification page (`/certificate/CODE`); turn it off with `"certificate": false`. Drafts are visible only to teachers and admins. Students must enroll in a course to follow it; each course sets `"enrollment"` to `open` (one click), `approval` (a teacher approves) or `closed` (teachers enroll students in Participants). Students' progress is stored in MySQL under the course slug and lesson ids, so never rename them once published. Course content is open: CC BY-SA 4.0 unless the course says otherwise.
 
-> ⚠️ O editor de cursos, o envio de vídeos, os Participantes (e com eles revogar um certificado) e o comando `tools/courses.php` ainda não estão na versão em Laravel: por agora, um curso cria-se copiando uma pasta de `courses/` ([plano](ROADMAP.md#passagem-para-laravel)).
+> ⚠️ O editor de cursos, o envio de vídeos e o comando `tools/courses.php` ainda não estão na versão em Laravel: por agora, um curso cria-se copiando uma pasta de `courses/` ([plano](ROADMAP.md#passagem-para-laravel)).
 
 Cada curso é **uma pasta** com um ficheiro `course.json`. Não é preciso mexer em PHP nem na base de dados para criar um curso.
 

@@ -33,7 +33,7 @@ class Reports
             ->leftJoinSub($activity, 'a', 'a.user_id', '=', 'users.id')
             ->leftJoin('certificates AS c', fn ($join) => $join->on('c.user_id', '=', 'users.id')->on('c.course_slug', '=', 'e.course_slug')->whereNull('c.revoked_at'))
             ->where('e.course_slug', $course->slug)->where('e.status', 'active')
-            ->select('users.id', 'users.name', 'users.email', 'e.created_at AS enrolled_at', 'p.done', 'p.started', 'p.seconds', 'p.last_at', 'a.last_day', 'c.code AS certificate')
+            ->select('users.id', 'users.name', 'users.email', 'users.status', 'e.created_at AS enrolled_at', 'p.done', 'p.started', 'p.seconds', 'p.last_at', 'a.last_day', 'c.code AS certificate')
             ->get()
             ->each(function (User $s) use ($lessons) {
                 $s->setAttribute('done', (int) $s->getAttribute('done'));

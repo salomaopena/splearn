@@ -2,7 +2,7 @@
 
 > **English summary.** E-mail is sent by Laravel with three drivers: `log` (development, writes `storage/logs/mail.log`), `mail` (PHP `mail()`) and `smtp`. Put the SMTP password in `.env` (`SP_SMTP_PASS`). Notifications (`app/Support/Notifications.php`) appear under the bell in the top bar and are e-mailed in the recipient's language, unless the user turns e-mails off on the profile page. Admins test the setup in **Admin → E-mail**.
 
-> ⚠️ A página **Admin → E-mail** e as notificações pedidas por plugins chegam na etapa 4. Até lá, para testar o envio, pede uma recuperação de palavra-passe ([plano](ROADMAP.md#passagem-para-laravel)).
+> ⚠️ As notificações pedidas por plugins ainda não estão na versão em Laravel ([plano](ROADMAP.md#passagem-para-laravel)).
 
 ## Escolher o método
 
@@ -38,9 +38,13 @@ Notas:
 - O certificado TLS do servidor é verificado. Com um servidor interno de teste sem TLS, usa `SP_SMTP_ENCRYPTION=none`.
 - Em produção, define também `SP_PUBLIC_URL`: é o endereço usado nas ligações dos e-mails.
 
-## Notificações
+## Convites
 
-São criadas a partir dos eventos do núcleo (ver [PLUGINS.md](PLUGINS.md)):
+Quem recebe uma conta criada por outra pessoa (**Admin → Utilizadores → Criar conta**, ou uma lista importada em **Participantes**) recebe um e-mail com uma ligação para escolher a palavra-passe. A ligação vale 7 dias (`config/auth.php`, `invitations`) e serve uma só vez. Se passar o prazo, a pessoa usa «Esqueceste-te da palavra-passe?».
+
+Os formadores só criam contas ao importar uma lista se `teachers_create_accounts` for `true` em `config/splearn.php`; senão, inscrevem apenas quem já tem conta.
+
+## Notificações
 
 | Tipo | Quem recebe | Quando |
 |---|---|---|

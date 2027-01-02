@@ -21,7 +21,7 @@ class ResetPasswordController extends Controller
         return response()->view('auth.reset', [
             'token' => $token,
             'email' => $email,
-            'valid' => $user && Password::tokenExists($user, $token),
+            'valid' => $user && self::broker($user, $token),
         ])->header('Referrer-Policy', 'no-referrer');     // the link must not leak to other sites
     }
 
@@ -38,7 +38,9 @@ class ResetPasswordController extends Controller
             'password_confirmation' => __('auth.err_password_match'),
         ]);
 
-        $status = Password::reset(
+        $user = User::where('email', $data['email'])->where('status', 'active')->first();
+        $broker = $user ? self::broker($user, $data['token']) : null;
+        $status = Password::broker($broker)->reset(
             ['email' => $data['email'], 'status' => 'active', 'password' => $data['password'], 'token' => $data['token']],
             fn (User $user, string $password) => $user->forceFill(['password_hash' => $password])->save(),
         );
@@ -49,5 +51,17 @@ class ResetPasswordController extends Controller
         $request->session()->invalidate();
 
         return to_route('login')->with('flash', ['type' => 'success', 'message' => __('auth.reset_done')]);
+    }
+
+    /** Was the link sent to recover the password, or to who got an account from somebody else? Null = it is not valid. */
+    private static function broker(User $user, string $token): ?string
+    {
+        foreach (array_keys(config('auth.passwords')) as $name) {
+            if (Password::broker($name)->tokenExists($user, $token)) {
+                return $name;
+            }
+        }
+
+        return null;
     }
 }

@@ -4,6 +4,6 @@ Nothing in this folder runs: the files it depended on were replaced by the Larav
 
 | Stage | Files |
 |---|---|
-| 4 | `plugin.php`, `api/video-upload.php`, `pages/{course-edit,participants}.php`, `pages/admin/`, `includes/{course_editor,hooks,images,license,plugins,themes}.php`, `config/license.php`, `tools/` |
+| 4 | `plugin.php`, `api/video-upload.php`, `pages/course-edit.php`, `pages/admin/{plugins,themes}.php`, `includes/{course_editor,hooks,images,license,plugins,themes}.php`, `config/license.php`, `tools/` |
 
 One exception works: `php legacy/tools/license.php`, which signs the licences of the paid modules (maintainer only).

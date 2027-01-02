@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\MailController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -11,6 +13,7 @@ use App\Http\Controllers\GradebookController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ParticipantController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\QuizController;
@@ -57,8 +60,33 @@ Route::middleware('member')->group(function () {
         Route::post('courses/{course}/reports/reminders/{student}', [ReportController::class, 'remind'])->whereNumber('student')->name('reports.remind');
     });
 
+    Route::get('courses/{course}/participants', [ParticipantController::class, 'index'])->middleware('can:participants.view')->name('participants.index');
+    Route::middleware('can:enrollments.manage')->prefix('courses/{course}/participants')->name('participants.')->group(function () {
+        Route::post('/', [ParticipantController::class, 'store'])->name('store');
+        Route::post('import', [ParticipantController::class, 'import'])->name('import');
+        Route::post('approve', [ParticipantController::class, 'approveAll'])->name('approve-all');
+        Route::whereNumber('student')->group(function () {
+            Route::put('{student}', [ParticipantController::class, 'approve'])->name('approve');
+            Route::delete('{student}', [ParticipantController::class, 'destroy'])->name('destroy');
+            Route::put('{student}/certificate', [ParticipantController::class, 'restore'])->name('restore');
+            Route::delete('{student}/certificate', [ParticipantController::class, 'revoke'])->name('revoke');
+        });
+    });
+
     Route::get('certificates', [CertificateController::class, 'index'])->name('certificates.index');
     Route::post('courses/{course}/certificate', [CertificateController::class, 'store'])->name('certificates.store');
+
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::middleware('can:users.manage')->group(function () {
+            Route::get('users', [UserController::class, 'index'])->name('users');
+            Route::post('users', [UserController::class, 'store'])->name('users.store');
+            Route::put('users/{user}', [UserController::class, 'update'])->whereNumber('user')->name('users.update');
+        });
+        Route::middleware('can:mail.manage')->group(function () {
+            Route::get('mail', [MailController::class, 'show'])->name('mail');
+            Route::post('mail', [MailController::class, 'test'])->name('mail.test');
+        });
+    });
 
     Route::get('search', SearchController::class)->name('search');
     Route::view('device', 'device')->name('device');

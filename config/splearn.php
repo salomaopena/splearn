@@ -33,6 +33,7 @@ return [
     'languages' => ['pt' => 'PT', 'en' => 'EN'],        // a file lang/<code>.json must exist for each one
 
     'allow_registration' => true,                       // false: only an admin creates accounts
+    'teachers_create_accounts' => false,                // true: teachers create student accounts when they import a list
 
     // Failed sign-ins allowed in "window" minutes; new accounts per hour from one address (a class may share it).
     'throttle' => ['email' => 5, 'ip' => 20, 'window' => 15, 'register' => 60],

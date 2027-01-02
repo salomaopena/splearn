@@ -6,6 +6,7 @@ use App\Mail\PasswordLink;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -25,6 +26,18 @@ class User extends Authenticatable
     protected $rememberTokenName = '';
 
     protected $attributes = ['role' => 'student', 'status' => 'active'];
+
+    /** A new password or address ends every link sent before. */
+    protected static function booted(): void
+    {
+        static::updated(function (User $user) {
+            if ($user->wasChanged(['password_hash', 'email'])) {
+                foreach (config('auth.passwords') as $links) {
+                    DB::table($links['table'])->where('email', $user->getOriginal('email'))->delete();
+                }
+            }
+        });
+    }
 
     protected function casts(): array
     {
