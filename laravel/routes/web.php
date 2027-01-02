@@ -7,6 +7,11 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\InstallController;
+use App\Http\Controllers\LessonController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProgressController;
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', 'courses')->name('home');
@@ -31,6 +36,24 @@ Route::middleware('member')->group(function () {
     Route::get('courses/{course}', [CourseController::class, 'show'])->name('courses.show');
     Route::post('courses/{course}/enrollment', [EnrollmentController::class, 'store'])->name('enrollment.store');
     Route::delete('courses/{course}/enrollment', [EnrollmentController::class, 'destroy'])->name('enrollment.destroy');
+
+    Route::get('courses/{course}/lessons/{lesson?}', [LessonController::class, 'show'])->name('lessons.show');
+    Route::post('api/progress', ProgressController::class)->name('progress');
+
+    Route::get('search', SearchController::class)->name('search');
+    Route::view('device', 'device')->name('device');
+
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/read', [NotificationController::class, 'readAll'])->name('notifications.read');
+    Route::get('notifications/{id}', [NotificationController::class, 'open'])->whereNumber('id')->name('notifications.open');
+
+    Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('profile/notifications', [ProfileController::class, 'notifications'])->name('profile.notifications');
+    Route::put('profile/password', [ProfileController::class, 'password'])->name('profile.password');
+    Route::post('profile/photo', [ProfileController::class, 'photo'])->name('profile.photo');
+    Route::delete('profile/photo', [ProfileController::class, 'deletePhoto'])->name('profile.photo.destroy');
+    Route::get('profile/data', [ProfileController::class, 'data'])->name('profile.data');
 });
 
 // Only while the folder public/install/ exists.

@@ -1,4 +1,4 @@
-{{-- Every page of who is signed in. The menus come from App\View\LayoutComposer. --}}
+{{-- Every page of who is signed in. The menus come from App\View\LayoutComposer. 'heading' => false: the page has its own title. --}}
 @include('partials.head', ['title' => $title])
 <body>
 <a class="skip-link" href="#main">{{ __('app.skip') }}</a>
@@ -6,12 +6,14 @@
 @include('partials.drawer')
 <main id="main" class="app-main">
   @include('partials.flash')
+  @if ($heading ?? true)
   <div class="page-head">
     <h1 class="page-head__title">{{ $title }}</h1>
     @hasSection('actions')
     <div class="page-head__actions">@yield('actions')</div>
     @endif
   </div>
+  @endif
   @yield('content')
 </main>
 <footer class="app-footer">

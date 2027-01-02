@@ -88,7 +88,7 @@
   "lesson.mat_reading": "Recommended reading",
   "lesson.notes_ph": "Write a note about this moment of the lesson…",
   "lesson.notes_add": "Save note at",
-  "lesson.notes_empty": "No notes in this lesson yet. Notes are saved in this browser.",
+  "lesson.notes_empty": "No notes in this lesson yet. Only you can see your notes.",
   "lesson.notes_delete": "Delete note",
   "lesson.notes_goto": "Go to :t",
   "lesson.playlist": "Course content",

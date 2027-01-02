@@ -155,7 +155,7 @@ class InstallController extends Controller
             ['setup.req_sodium', extension_loaded('sodium'), 'sodium'],
             ['setup.req_mb', extension_loaded('mbstring'), 'mbstring'],
             ['setup.req_env', is_file($env) ? is_writable($env) : is_writable(base_path()), '.env'],
-            ['setup.req_storage', is_writable(storage_path('framework/sessions')) && is_writable(storage_path('logs')), 'storage/'],
+            ['setup.req_storage', is_writable(storage_path('framework/sessions')) && is_writable(storage_path('logs')) && is_writable(storage_path('app/private')), 'storage/'],
             ['setup.req_storage', is_writable(base_path('bootstrap/cache')), 'bootstrap/cache/'],
             ['setup.req_courses', is_writable(config('splearn.paths.courses')), 'courses/'],
         ];

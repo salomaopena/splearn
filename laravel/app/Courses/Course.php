@@ -39,6 +39,17 @@ final class Course
         return isset($this->data['starts']) ? new \DateTimeImmutable($this->data['starts']) : null;
     }
 
+    public function ends(): ?\DateTimeImmutable
+    {
+        return isset($this->data['ends']) ? new \DateTimeImmutable($this->data['ends']) : null;
+    }
+
+    /** @return list<string> */
+    public function tags(): array
+    {
+        return $this->data['tags'] ?? [];
+    }
+
     public function coverUrl(): ?string
     {
         return isset($this->data['cover']) ? $this->fileUrl($this->data['cover']) : null;
@@ -48,6 +59,15 @@ final class Course
     public function fileUrl(string $path): string
     {
         return preg_match('#^https?://#', $path) ? $path : route('courses.file', [$this->slug, ltrim($path, '/')]);
+    }
+
+    /** Full path of a file kept in the course folder; null for addresses, missing files and anything outside the folder. */
+    public function filePath(string $path): ?string
+    {
+        $root = realpath(config('splearn.paths.courses').'/'.$this->slug);
+        $file = $root && ! preg_match('#^https?://#i', $path) ? realpath($root.'/'.$path) : false;
+
+        return $file && is_file($file) && str_starts_with($file, $root.DIRECTORY_SEPARATOR) ? $file : null;
     }
 
     /** How students join: open, approval or closed. */
@@ -64,6 +84,27 @@ final class Course
             'hours' => isset($m['hours']) ? (float) $m['hours'] : null,
             'lessons' => array_column($m['lessons'], 'id'),
         ], $this->data['modules']);
+    }
+
+    /** @return array<string, Lesson> every lesson in order, by id */
+    public function lessons(): array
+    {
+        $lessons = [];
+        foreach ($this->data['modules'] as $m => $module) {
+            foreach ($module['lessons'] as $l) {
+                $lessons[$l['id']] = new Lesson($l['id'], $m + 1, count($lessons) + 1, $l['title'], $module['title'], $this->data['videos'][$l['video']]);
+            }
+        }
+
+        return $lessons;
+    }
+
+    /** The first lesson still to do, or the first of all when everything is done. */
+    public function nextLesson(array $done): string
+    {
+        $ids = $this->lessonIds();
+
+        return array_values(array_diff($ids, $done))[0] ?? $ids[0];
     }
 
     /** @return list<string> */

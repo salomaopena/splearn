@@ -20,6 +20,7 @@ return [
         'lang' => $root.'/lang',
         'themes' => $root.'/themes',
         'assets' => $root.'/assets',
+        'offline' => $root,              // sw.js and offline.html
         'sql' => $root.'/database/migrations',
     ],
 

@@ -45,7 +45,7 @@ Caches do navegador:
 | `sp-saved` | Páginas das aulas guardadas | nunca são cortadas; usadas antes de `sp-pages` quando não há rede, e atualizadas quando a página abre com rede |
 | `sp-media` | Vídeos, legendas e imagens das aulas guardadas | só da cache; responde a pedidos `Range` para se poder saltar no vídeo |
 
-Não são guardadas as páginas de entrada (`auth/`), a API (`api/`) nem as exportações (`?export=`).
+Não são guardadas as páginas de entrada (`auth/`), a API (`api/`) nem as exportações (`?export=`). A lista está em `PRIVATE`, no `sw.js`, e inclui os endereços da versão em Laravel, que usa os mesmos ficheiros.
 
 **Privacidade.** Tudo fica só no navegador do aluno. Ao sair da conta, `app.js` apaga a fila, a lista de aulas guardadas e as caches `sp-pages` e `sp-media`. Num computador partilhado, o aluno deve sair sempre da conta.
 
@@ -56,7 +56,7 @@ Não são guardadas as páginas de entrada (`auth/`), a API (`api/`) nem as expo
 - **HTTPS é obrigatório** em produção: os navegadores só ativam service workers em `https://` ou em `localhost`.
 - **Mudar ficheiros estáticos:** `asset_url()` acrescenta `?v=` com a data do ficheiro, por isso CSS e JS novos são pedidos sozinhos. Se mudares a lista de ficheiros pré-guardados em `sw.js`, sobe `VERSION` (por exemplo `v2`) para apagar a cache antiga.
 - **Guardar aulas a partir de outro código:** `SP.offline.save({key, url, title, course, urls})`, `SP.offline.remove(key)`, `SP.offline.list()` e `SP.offline.clear()`, em `assets/js/app.js`.
-- **Pôr outras chamadas na fila:** em JavaScript, `SP.queue(url, body)` guarda um pedido POST (JSON com `csrf`) para enviar mais tarde; `SP.flush()` envia a fila. Uma resposta 4xx tira o pedido da fila (não adianta repetir); um erro de rede deixa-o lá. Quando a fila é enviada, a página recebe o evento `sp:synced`.
+- **Pôr outras chamadas na fila:** em JavaScript, `SP.queue(url, body)` guarda um pedido POST (JSON com `csrf`) para enviar mais tarde; `SP.flush()` envia a fila. Uma resposta 4xx tira o pedido da fila (não adianta repetir). Na versão em Laravel, cada pedido fica ligado a quem o fez: se a sessão acabar, espera que a mesma pessoa volte a entrar e nunca é enviado em nome de outra; um erro de rede deixa-o lá. Quando a fila é enviada, a página recebe o evento `sp:synced`.
 - **Testar:** nas ferramentas do programador do Edge ou do Chrome, separador **Application** → *Service workers* e *Cache storage*; em **Network**, escolhe *Offline* para simular a falta de rede. Atenção: em testes automáticos por CDP, cortar a rede só à página não a corta ao service worker; é preciso ligar também ao alvo `service_worker`. `php tools/smoke.php` verifica que o manifesto, o `sw.js` e o `offline.html` são servidos.
 
 ## Ainda por fazer

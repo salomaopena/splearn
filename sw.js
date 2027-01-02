@@ -38,12 +38,13 @@ const isMedia = (req, url) =>
   ['video', 'audio', 'track'].includes(req.destination) || /\.(mp4|webm|m4a|mp3|vtt)$/i.test(url.pathname);
 
 const isStatic = (url) =>
-  (url.origin === self.location.origin && url.pathname.startsWith(BASE + 'assets/')) ||
+  (url.origin === self.location.origin && (url.pathname.startsWith(BASE + 'assets/') || url.pathname.startsWith(BASE + 'themes/'))) ||
   url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
 
-// Pages that must never be stored: downloads, sign-in, admin actions.
+// Pages that must never be stored: downloads, sign-in, admin actions (plain PHP version, then Laravel version).
+const PRIVATE = ['auth/', 'api/', 'login', 'register', 'forgot-password', 'reset-password', 'install', 'profile/data'];
 const isPrivatePage = (url) =>
-  url.searchParams.has('export') || url.pathname.startsWith(BASE + 'auth/') || url.pathname.startsWith(BASE + 'api/');
+  url.searchParams.has('export') || PRIVATE.some((p) => url.pathname.startsWith(BASE + p));
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;

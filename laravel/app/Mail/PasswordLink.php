@@ -26,12 +26,8 @@ class PasswordLink extends Mailable
         ])]);
     }
 
-    /** With SP_PUBLIC_URL, the address never comes from the request: the Host header can be forged. */
     public function link(): string
     {
-        $path = route('password.reset', ['token' => $this->token, 'email' => $this->user->email], false);
-        $public = config('splearn.public_url');
-
-        return $public ? $public.$path : url($path);
+        return mail_route('password.reset', ['token' => $this->token, 'email' => $this->user->email]);
     }
 }
