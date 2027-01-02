@@ -194,7 +194,9 @@ function course_entry_page(array $course): void
     render_page(['title' => 'tab.overview', 'active_tab' => 'overview'], function () use ($course) {
         $totals = course_totals($course);
         $mode   = course_enrollment_mode($course); ?>
-        <section class="panel course-hero mb-3 course-entry">
+        <section class="panel course-hero mb-3 course-entry<?= isset($course['cover']) ? ' course-hero--cover' : '' ?>">
+          <?php if (isset($course['cover'])): ?><img class="course-hero__cover" src="<?= e(course_asset($course, $course['cover'])) ?>" alt=""><?php endif; ?>
+          <div class="course-hero__body">
           <div class="course-hero__kicker">&lt;<?= e($course['slug']) ?> /&gt;</div>
           <h2><?= e(tr($course['title'])) ?></h2>
           <?php if (isset($course['lead'])): ?><p><?= e(tr($course['lead'])) ?></p><?php endif; ?>
@@ -208,6 +210,7 @@ function course_entry_page(array $course): void
           </p>
           <p class="enroll-note"><?= e(hook_filter('enroll.note', t('enroll.note_' . (enrollment_status($course['slug']) === 'pending' ? 'pending' : $mode)), ['course' => $course['slug'], 'mode' => $mode])) ?></p>
           <div class="enroll-actions"><?= enroll_action_html($course) ?></div>
+          </div>
         </section>
 
         <section class="panel">
