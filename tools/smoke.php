@@ -442,6 +442,7 @@ if (!$writeCourses) {
         $f = $saveVideo('https://www.youtube.com/@some-channel');
         check(sha1_file("$dir/course.json") === $before, 'a YouTube address that is not a video is refused');
         $teacher->request("pages/course-edit.php?course=$slug", ['action' => 'del_media:' . basename($file)] + $f);
+        clearstatcache();                                    // the server deleted it: do not answer from this process's memory
         check(!is_file("$dir/$file"), 'a video no longer in use can be deleted');
 
         // Enrollment with approval, on the throwaway course: request → approve → access → remove.
