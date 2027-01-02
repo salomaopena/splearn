@@ -36,7 +36,57 @@
      "title": "Dois",
      "video": "v"
     }
-   ]
+   ],
+   "quiz": {
+    "id": "q1",
+    "title": {
+     "pt": "Prova um",
+     "en": "Quiz one"
+    },
+    "pass": 50,
+    "attempts": 2,
+    "questions": [
+     {
+      "id": "a",
+      "type": "single",
+      "text": "Escolhe <b>",
+      "options": [
+       "errada-a",
+       "certa-a"
+      ],
+      "answer": 1,
+      "explain": "explica-a"
+     },
+     {
+      "id": "b",
+      "type": "multiple",
+      "text": "Várias",
+      "options": [
+       "b0",
+       "b1",
+       "b2"
+      ],
+      "answer": [
+       0,
+       2
+      ]
+     },
+     {
+      "id": "c",
+      "type": "truefalse",
+      "text": "É?",
+      "answer": false
+     },
+     {
+      "id": "d",
+      "type": "short",
+      "text": "Capital",
+      "answer": [
+       "segredo-Luanda"
+      ]
+     }
+    ]
+   }
   },
   {
    "title": "M2",
@@ -51,11 +101,25 @@
      "title": "Quatro",
      "video": "v"
     }
-   ]
+   ],
+   "quiz": {
+    "id": "q2",
+    "title": "Prova dois",
+    "questions": [
+     {
+      "id": "a",
+      "type": "truefalse",
+      "text": "Sim?",
+      "answer": true
+     }
+    ]
+   }
   }
  ],
  "lead": {
   "pt": "Aprende a programação básica",
   "en": "Learn the basics"
- }
+ },
+ "certificate_grade": 60,
+ "instructor": "Prof. Teste"
 }

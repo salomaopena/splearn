@@ -713,7 +713,7 @@
   "risk.reminded": "Lembrete enviado a :name.",
   "risk.already_reminded": "Este aluno já recebeu um lembrete hoje.",
   "risk.write": "Escrever e-mail",
-  "risk.rules": "Regras: 7+ dias sem atividade (14+ conta mais), inscrito há 7+ dias sem começar, progresso 25 pontos abaixo do esperado pelas datas do curso, avaliação chumbada sem tentativas, nota abaixo do mínimo do certificado. Estão em includes/risk.php.",
+  "risk.rules": "Regras: 7+ dias sem atividade (14+ conta mais), inscrito há 7+ dias sem começar, progresso 25 pontos abaixo do esperado pelas datas do curso, avaliação chumbada sem tentativas, nota abaixo do mínimo do certificado. Estão em app/Courses/DropoutRisk.php.",
   "notif.reminder": ":teacher lembra-te do curso «:course». Continua de onde paraste!",
   "cert.qr_label": "Código QR: abre a página de verificação deste certificado",
   "search.title": "Pesquisa",

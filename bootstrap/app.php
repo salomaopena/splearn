@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ActiveAccount;
+use App\Http\Middleware\FollowsCourse;
 use App\Http\Middleware\InstallGuard;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['lang', 'sp_media', 'sp_save_data']);
         // Signed in, still active, and with the same password as when they signed in (a new password signs out other devices).
         $middleware->group('member', ['auth', 'auth.session', ActiveAccount::class]);
+        $middleware->alias(['follows' => FollowsCourse::class]);
         $middleware->redirectGuestsTo(function (Request $request) {
             $request->session()->flash('flash', ['type' => 'info', 'message' => __('auth.login_required')]);
 

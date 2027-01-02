@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Courses\Course;
+use App\Courses\Enrolments;
+use App\Courses\Grades;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -23,14 +25,23 @@ class Menu
                 'label' => __($item['label']),
                 'icon' => $item['icon'],
                 'href' => route($item['route'], $needsCourse ? [$course->slug] : []),
-                'active' => request()->routeIs($item['route']),
-                'count' => $item['id'] === 'lessons' ? count($course->lessonIds()) : 0,
+                'active' => request()->routeIs($item['route'], "{$item['id']}.*"),
+                'count' => $course ? self::count($item['id'], $user, $course) : 0,
                 'fixed' => ! empty($item['fixed']),
                 'staff' => isset($item['perm']),
             ];
         }
 
         return $items;
+    }
+
+    private static function count(string $id, User $user, Course $course): int
+    {
+        return match ($id) {
+            'lessons' => count($course->lessonIds()),
+            'quizzes' => count(app(Enrolments::class)->isStaff($user) ? $course->quizzes() : app(Grades::class)->pending($user, $course)),
+            default => 0,
+        };
     }
 
     /**

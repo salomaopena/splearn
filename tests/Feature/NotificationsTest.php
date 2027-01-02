@@ -56,7 +56,7 @@ class NotificationsTest extends TestCase
             DB::table('notifications')->insert(['user_id' => $user->id, 'type' => $type, 'params' => $params, 'link' => 'certificate.php?c=AB']);
         }
         $this->actingAs($user)->get('/notifications')->assertOk()->assertSee('(código AB)')->assertSee('Rui lembra-te');
-        $goes = ['cert_issued' => '/courses/aberto', 'reminder' => '/courses/aberto/lessons', 'payments.paid' => '/notifications', 'enroll_added' => '/notifications'];
+        $goes = ['cert_issued' => '/certificates', 'reminder' => '/courses/aberto/lessons', 'payments.paid' => '/notifications', 'enroll_added' => '/notifications'];
         foreach ($goes as $type => $to) {
             $this->get('/notifications/'.DB::table('notifications')->where('type', $type)->value('id'))->assertRedirect($to);
         }

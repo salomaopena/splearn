@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Courses\Course;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * A certificate of completion. The name, title and workload are copied when it is issued: it stays the same if the course
@@ -18,8 +19,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $instructor
  * @property float $hours
  * @property int $lessons
- * @property \Illuminate\Support\Carbon $issued_at
- * @property \Illuminate\Support\Carbon|null $revoked_at
+ * @property Carbon $issued_at
+ * @property Carbon|null $revoked_at
  */
 class Certificate extends Model
 {

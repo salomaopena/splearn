@@ -4,7 +4,9 @@ namespace App\Courses;
 
 use App\Models\Certificate;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /** The figures of one course. Only active enrolments count as students. */
@@ -46,7 +48,7 @@ class Reports
     /** @return list<string> the last Mondays, oldest first, as Y-m-d */
     public static function weeks(int $number): array
     {
-        $monday = now()->startOfWeek(\Carbon\CarbonInterface::MONDAY);
+        $monday = now()->startOfWeek(CarbonInterface::MONDAY);
 
         return array_map(fn (int $ago) => $monday->copy()->subWeeks($ago)->toDateString(), range($number - 1, 0));
     }
@@ -106,7 +108,7 @@ class Reports
     }
 
     /** Rows of a table that belong to who is enrolled now. */
-    private function ofStudents(string $table, Course $course): \Illuminate\Database\Query\Builder
+    private function ofStudents(string $table, Course $course): Builder
     {
         return DB::table("$table AS t")
             ->join('enrollments AS e', fn ($join) => $join->on('e.user_id', '=', 't.user_id')->on('e.course_slug', '=', 't.course_slug')->where('e.status', 'active'))

@@ -98,7 +98,7 @@ for ($i = 0; $i < 20 && ! str_contains($mail = (string) @file_get_contents("$roo
 }
 check(str_contains($mail, $base.'/reset-password/') && ! str_contains($mail, 'evil.test'), 'the password link uses SP_PUBLIC_URL, not the Host header');
 
-foreach (['/../.env', '/.env', '/storage/logs/mail.log', '/composer.json', '/config/app.php', '/legacy/badge.php', '/course-files/programacao-web/course.json'] as $path) {
+foreach (['/../.env', '/.env', '/storage/logs/mail.log', '/composer.json', '/config/app.php', '/legacy/plugin.php', '/course-files/programacao-web/course.json'] as $path) {
     $code = $go($path)[0];
     check(in_array($code, [403, 404], true), "$path is not handed out ($code)");
 }
