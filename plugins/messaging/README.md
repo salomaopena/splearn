@@ -5,7 +5,7 @@ Sends every platform notification (the bell) to the Telegram or WhatsApp that ea
 ## Turning it on
 
 1. Admin → Plugins → enable **Phone alerts**. This creates `messaging_links` and `messaging_codes`.
-2. Create `config/messaging.local.php`. It is ignored by git. Fill in only the channels you use:
+2. Put the tokens in `.env`: `SP_TELEGRAM_TOKEN`, `SP_WHATSAPP_TOKEN` and `SP_WHATSAPP_PHONE_ID`. Or create `config/messaging.local.php`, also ignored by git. Fill in only the channels you use:
 
    ```php
    <?php
@@ -15,7 +15,7 @@ Sends every platform notification (the bell) to the Telegram or WhatsApp that ea
    ];
    ```
 
-   You can use the environment variables `SP_TELEGRAM_TOKEN`, `SP_WHATSAPP_TOKEN` and `SP_WHATSAPP_PHONE_ID` instead. Tokens are never shown in the interface, and they are removed from logged errors.
+   Tokens are never shown in the interface, and they are removed from logged errors.
 3. Open Admin → Phone alerts (admin) to check the status.
 
 ### Telegram
@@ -23,7 +23,7 @@ Sends every platform notification (the bell) to the Telegram or WhatsApp that ea
 - Create a bot with @BotFather and copy its token.
 - Each person presses **Open Telegram**, then **Start** in the chat with the bot. The bot gets `/start <code>`. The code is single use, lasts 30 minutes, and only its HMAC is stored.
 - **Without a webhook** (a computer with no public address), the site reads waiting messages when the person presses **I pressed Start**. The admin can also press **Read messages now**. Both call `getUpdates`.
-- **With a webhook** (a public `https` site with `public_url` set in `config/app.php`), press **Use webhook**. Telegram then calls `plugin.php?id=messaging&page=webhook` with the header `X-Telegram-Bot-Api-Secret-Token`, which the site checks.
+- **With a webhook** (a public `https` site with `SP_PUBLIC_URL` set in `.env`), press **Use webhook**. Telegram then calls `plugin.php?id=messaging&page=webhook` with the header `X-Telegram-Bot-Api-Secret-Token`, which the site checks.
 - Sending `/stop` to the bot unlinks the chat. If someone blocks the bot (403) or the chat no longer exists, the link is removed.
 
 ### WhatsApp (Cloud API)

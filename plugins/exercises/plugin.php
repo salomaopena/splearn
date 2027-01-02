@@ -37,7 +37,7 @@ hook_on('lesson.panes', function (array $e) {
         <ul class="list-unstyled d-grid gap-2 mb-0">
           <?php foreach ($list as $x): ?>
             <li>
-              <a class="d-flex flex-wrap align-items-center gap-2 p-2 rounded-3 border" href="<?= e(plugin_url('exercises', 'exercise', ['x' => $x['id']])) ?>">
+              <a class="d-flex flex-wrap align-items-center gap-2 p-2 rounded border" href="<?= e(plugin_url('exercises', 'exercise', ['x' => $x['id']])) ?>">
                 <i class="bi <?= $x['passed'] ? 'bi-check-circle-fill text-success' : 'bi-code-square' ?>" aria-hidden="true"></i>
                 <span class="fw-semibold"><?= e($x['title']) ?></span>
                 <small class="text-body-secondary"><?= e(exercises_lang_label($x['lang'])) ?><?= $x['passed'] ? ' · ' . e(t('exercises.done')) : '' ?></small>

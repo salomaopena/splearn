@@ -12,10 +12,9 @@
  * Active plugins add their own items (plugin.json "menus"); see includes/plugins.php plugin_menus().
  */
 return [
-    // Global menu, opened by the hamburger button.
+    // Everything opens from the hamburger menu (includes/partials/drawer.php); the top bar stays the same size.
+    // General links. Those with 'perm' go to the group "Management".
     'drawer' => [
-        ['id' => 'dashboard',    'label' => 'drawer.dashboard',    'icon' => 'bi-speedometer2',      'href' => 'pages/overview.php'],
-        ['id' => 'my_courses',   'label' => 'drawer.my_courses',   'icon' => 'bi-mortarboard',       'href' => 'pages/overview.php'],
         ['id' => 'catalog',      'label' => 'drawer.catalog',      'icon' => 'bi-collection-play',   'href' => 'pages/courses.php'],
         ['id' => 'calendar',     'label' => 'drawer.calendar',     'icon' => 'bi-calendar3',         'href' => 'pages/tab.php?id=assignments', 'placeholder' => true],
         ['id' => 'messages',     'label' => 'drawer.messages',     'icon' => 'bi-chat-dots',         'href' => 'pages/tab.php?id=forum', 'placeholder' => true],
@@ -28,7 +27,7 @@ return [
         ['id' => 'admin_mail',   'label' => 'drawer.admin_mail',   'icon' => 'bi-envelope-at',       'href' => 'pages/admin/mail.php',    'perm' => 'mail.manage'],
     ],
 
-    // Course tabs, under the top bar.
+    // Pages of the current course: first group of the menu. (The key is called 'tabs' because plugins use that name.)
     'tabs' => [
         ['id' => 'overview',     'label' => 'tab.overview',     'icon' => 'bi-house-door',        'href' => 'pages/overview.php'],
         ['id' => 'lessons',      'label' => 'tab.lessons',      'icon' => 'bi-play-btn',          'href' => 'pages/lessons.php',             'count' => 'lessons'],

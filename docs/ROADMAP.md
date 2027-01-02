@@ -76,7 +76,7 @@ Estão por ordem de impacto e de viabilidade. O ★ marca as funcionalidades que
 
 | Área | Estado |
 |---|---|
-| Layout responsivo (topo, gaveta, abas, menu lateral), tema claro/escuro, PT/EN | ✅ |
+| Layout responsivo (topo fixo, um só menu, menu lateral nos relatórios), tema claro/escuro, PT/EN | ✅ |
 | Página do curso e relatórios com dados reais (progresso, aulas onde os alunos param, atividade semanal, alunos parados, exportação CSV) | ✅ |
 | Player de vídeo: atalhos, gestos de toque, legendas, velocidade, imagem na imagem | ✅ |
 | Progresso em MySQL: retomar, conclusão, tempo realmente visto, notas com minuto, preferências | ✅ |
@@ -99,6 +99,7 @@ Estão por ordem de impacto e de viabilidade. O ★ marca as funcionalidades que
 | Código QR nos certificados (gerado no servidor, sem bibliotecas) | ✅ |
 | Pesquisa em cursos, aulas, avaliações e notas pessoais | ✅ |
 | Importar participantes de CSV; duplicar um curso | ✅ |
+| Instalador web (`install/`, com bloqueio até ser apagado) e segredos no `.env` | ✅ |
 | PWA instalável: guardar aulas para ver sem rede, fila de progresso que sincroniza, poupança de dados | ✅ |
 | Guardar um módulo inteiro; modos só áudio e só texto; foto de perfil; certificados como Open Badges 3.0 assinados | ✅ |
 | Plugins livres: discussão ligada ao vídeo, turmas com calendário iCal, alertas por Telegram/WhatsApp, laboratórios CTF | ✅ (desligados por defeito) |

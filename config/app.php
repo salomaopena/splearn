@@ -2,7 +2,9 @@
 /**
  * Application settings.
  * Change these values to reuse the platform in another project.
+ * What is different in each installation (addresses, names, passwords) is read from .env: see .env.example.
  */
+require_once dirname(__DIR__) . '/includes/env.php';
 return [
     'name'          => 'SP.learn',
     'version'       => '0.11.0',        // core version: plugins declare the one they need (plugin.json "requires.core")
@@ -13,11 +15,11 @@ return [
 
     // Public address of the platform, e.g. 'https://escola.ao/ead': printed on certificates for verification.
     // null = the address used to open the page (fine locally; set it in production).
-    'public_url'    => null,
+    'public_url'    => env('SP_PUBLIC_URL'),
 
     // Breadcrumb: institution / current course.
-    'institution'     => 'splearn',
-    'institution_url' => 'https://salomaopena.github.io/',
+    'institution'     => env('SP_INSTITUTION', 'splearn'),
+    'institution_url' => env('SP_INSTITUTION_URL', 'https://salomaopena.github.io/'),
 
     // Courses are folders in courses/<slug>/ (docs/COURSES.md). This one opens first.
     'default_course' => 'programacao-web',
@@ -48,11 +50,11 @@ return [
 
     // E-mail (docs/MAIL.md). 'log' writes messages to storage/mail.log (development).
     // 'mail' uses PHP mail(); 'smtp' uses the built-in SMTP client below.
-    // Put the SMTP password in config/mail.local.php (ignored by git) or in SP_SMTP_PASS, never here.
+    // Set it in .env (SP_MAIL_*, SP_SMTP_*). The password never goes here.
     'mail' => [
-        'driver'    => 'log',
-        'from'      => 'no-reply@splearn.local',
-        'from_name' => 'SP.learn',
+        'driver'    => env('SP_MAIL_DRIVER', 'log'),
+        'from'      => env('SP_MAIL_FROM', 'no-reply@splearn.local'),
+        'from_name' => env('SP_MAIL_FROM_NAME', 'SP.learn'),
         'smtp'      => [
             'host'       => '',            // e.g. smtp.gmail.com, smtp.office365.com, mail.your-domain.ao
             'port'       => 587,           // 587 with 'tls' (STARTTLS), 465 with 'ssl'

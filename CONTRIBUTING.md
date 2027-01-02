@@ -15,16 +15,14 @@ Obrigado por quereres ajudar! Este projeto é uma plataforma de ensino a distân
 
 1. Instala o [XAMPP](https://www.apachefriends.org/) com PHP 8.2 ou mais recente e as extensões `pdo_mysql`, `intl` e `sodium`.
 2. Copia o projeto para `htdocs/` (por exemplo `htdocs/splearn`).
-3. Arranca o Apache e o MySQL e cria a base de dados com contas de teste:
+3. Copia `.env.example` para `.env` e muda `SP_ENV` para `development` (senão o site fica bloqueado enquanto existir a pasta `install/`).
+4. Arranca o Apache e o MySQL e cria a base de dados com contas de teste:
    ```bash
    php database/install.php --demo
    ```
-4. Abre `http://localhost/splearn/` e entra com `aluno@demo.local`, `formador@demo.local` ou `admin@demo.local`. A palavra-passe é `demo-1234`.
+5. Abre `http://localhost/splearn/` e entra com `aluno@demo.local`, `formador@demo.local` ou `admin@demo.local`. A palavra-passe é `demo-1234`.
 
-Para outro utilizador ou outra palavra-passe do MySQL, cria `config/database.local.php` (este ficheiro não vai para o git):
-```php
-<?php return ['user' => 'eu', 'pass' => 'segredo'];
-```
+Para outro utilizador ou outra palavra-passe do MySQL, muda `SP_DB_USER` e `SP_DB_PASS` no `.env` (este ficheiro não vai para o git).
 
 ## Onde fica cada coisa
 
@@ -33,13 +31,14 @@ Para outro utilizador ou outra palavra-passe do MySQL, cria `config/database.loc
 | `config/` | aplicação, menus, papéis e permissões, base de dados, licença |
 | `lang/` | textos da interface (`pt.json`, `en.json`) |
 | `includes/` | núcleo: layout, autenticação, progresso, plugins, *hooks* |
-| `includes/partials/` | partes do layout (barra de topo, gaveta, abas, …) |
+| `includes/partials/` | partes do layout (barra de topo, menu, …) |
 | `pages/` | páginas; cada uma chama `render_page()` |
 | `api/` | pontos JSON usados pelo JavaScript |
 | `courses/` | cursos: um `course.json` por pasta ([docs/COURSES.md](docs/COURSES.md)) |
 | `themes/` | temas visuais ([docs/THEMES.md](docs/THEMES.md)) |
 | `plugins/` | módulos opcionais ([docs/PLUGINS.md](docs/PLUGINS.md)) |
 | `tools/` | verificações e comandos (`check.php`, `smoke.php`, `courses.php`, …) |
+| `install/` | instalador web; apaga-se no servidor depois de instalar |
 | `database/migrations/` | alterações à base de dados, por ordem |
 | `assets/` | CSS, JS, imagens |
 
@@ -53,6 +52,8 @@ Para outro utilizador ou outra palavra-passe do MySQL, cria `config/database.loc
 **Interface**
 - **Telemóvel primeiro**: testa a 360 px de largura e só depois no ecrã grande. Alvos de toque com pelo menos 44 px.
 - **Acessibilidade**: `label` em todos os campos, `aria-label` em botões só com ícone, foco visível e contraste suficiente nos dois temas.
+- Cantos quase retos: usa `--r`, `--r-sm` e `--r-xs`, nunca outro valor.
+- A barra de topo não cresce: páginas novas entram no menu (`config/menus.php`).
 - Usa as variáveis de cor (`--primary`, `--line`, …), nunca cores fixas, para que os temas claro e escuro continuem a funcionar.
 
 **Segurança** (obrigatório)
@@ -102,10 +103,11 @@ Thank you for helping! This project is a lightweight e-learning platform built t
 
 1. Install [XAMPP](https://www.apachefriends.org/) with PHP 8.2+ and the `pdo_mysql`, `intl` and `sodium` extensions.
 2. Copy the project into `htdocs/` (e.g. `htdocs/splearn`).
-3. Start Apache and MySQL, then create the database with test accounts: `php database/install.php --demo`.
-4. Open `http://localhost/splearn/` and sign in as `aluno@demo.local`, `formador@demo.local` or `admin@demo.local`. The password is `demo-1234`.
+3. Copy `.env.example` to `.env` and set `SP_ENV=development` (otherwise the site is blocked while `install/` exists).
+4. Start Apache and MySQL, then create the database with test accounts: `php database/install.php --demo`.
+5. Open `http://localhost/splearn/` and sign in as `aluno@demo.local`, `formador@demo.local` or `admin@demo.local`. The password is `demo-1234`.
 
-For different MySQL credentials, create `config/database.local.php` (ignored by git): `<?php return ['user' => 'me', 'pass' => 'secret'];`
+For different MySQL credentials, set `SP_DB_USER` and `SP_DB_PASS` in `.env` (ignored by git).
 
 ## Rules
 

@@ -4,6 +4,7 @@
  */
 
 define('APP_ROOT', dirname(__DIR__));
+require_once __DIR__ . '/env.php';
 
 /** Project settings and menus, loaded once. */
 function config(string $file): array
@@ -149,6 +150,15 @@ function fmt_date(DateTimeInterface $date): string
 function is_active(string $id, ?string $active): bool
 {
     return $id === $active;
+}
+
+/** Is this menu address the page being shown? Same file, and the same values for the parameters the menu sets. */
+function menu_is_here(string $href): bool
+{
+    $parts = parse_url($href);
+    parse_str($parts['query'] ?? '', $params);
+    return ($_SERVER['SCRIPT_NAME'] ?? '') === url($parts['path'] ?? '') && array_intersect_key($_GET, $params) == $params
+        && !isset($params['course']);
 }
 
 /**

@@ -1,10 +1,28 @@
 # SP.learn
 
-Lightweight e-learning (EaD) platform by &lt;SP/&gt;, in PHP and Bootstrap 5.3, made for phones and slow internet: top bar with a hamburger drawer, breadcrumb (institution / course), course tabs with counters, a vertical side menu, page title with actions, light/dark themes and a PT/EN interface. Visual identity from [salomaopena.github.io](https://salomaopena.github.io/), font Rajdhani.
+Lightweight e-learning (EaD) platform by &lt;SP/&gt;, in PHP and Bootstrap 5.3, made for phones and slow internet: top bar with a hamburger drawer, breadcrumb (institution / course), one menu with the pages of the course and the platform, a vertical side menu in reports, page title with actions, light/dark themes and a PT/EN interface. Visual identity from [salomaopena.github.io](https://salomaopena.github.io/), font Rajdhani.
 
-Built mobile first: on phones the tabs scroll sideways, the side menu becomes a dropdown, search opens under the bar, and language/theme move into the drawer. The content uses the full width of the browser with small side margins.
+Built mobile first: every page is in the hamburger menu, so the top bar never grows; the side menu becomes a dropdown, search opens under the bar, and language/theme move into the drawer. The content uses the full width of the browser with small side margins.
 
 Open `http://localhost/splearn/` with XAMPP's Apache running. It needs PHP 8.2 or newer with `pdo_mysql` and `sodium`; the `intl` extension is optional and gives localized dates and numbers.
+
+## Installing on a server
+
+1. Copy the files to the site folder and create an empty database in the hosting panel.
+2. Open the site straight away: it takes you to `install/`, which checks the server and asks for the database, the school and the first administrator. It writes `.env` and creates the tables.
+3. Delete the folder `install/` (the last page has a button). **The site stays blocked while the folder exists.** After an update that brings it back, delete it again.
+
+On a development computer put `SP_ENV=development` in `.env`: the folder then does not block anything. The command line below does the same as the installer.
+
+**`.env`** holds what is different in each installation: database, public address, e-mail, tokens. Copy `.env.example`, which lists every key. It is ignored by git, and `.htaccess` refuses to serve it. Servers that do not read `.htaccess` (nginx) need a rule:
+
+```
+location ~ /\. { deny all; }
+location ~ ^/(config|database|includes|lang|storage|tools)/ { deny all; }
+location ~* \.(key|pem)$ { deny all; }
+```
+
+Real environment variables win over `.env`; the older `config/*.local.php` files still work. The secret key that signs licences must never be on a server, in `.env` or in git; `config/license.php` has only the public key, which is meant to be public.
 
 ## Database, accounts and roles
 
@@ -16,7 +34,7 @@ php database/install.php --demo     # local testing only: demo accounts, passwor
 php database/install.php --fresh    # drops every table first (deletes all data)
 ```
 
-Connection settings are in `config/database.php` (XAMPP defaults: root, no password). Put real credentials in `config/database.local.php` (ignored by git) or in the `SP_DB_*` environment variables. Schema changes go in a new numbered file in `database/migrations/`; `install.php` applies each file once.
+Connection settings are in `config/database.php` (XAMPP defaults: root, no password). Put real credentials in `.env` (`SP_DB_*`). Schema changes go in a new numbered file in `database/migrations/`; `install.php` applies each file once.
 
 **Accounts.** `auth/login.php`, `auth/register.php` (turn off with `allow_registration` in `config/app.php`), `auth/forgot.php` and `auth/reset.php`. Every page built with `render_page()` requires a signed-in user.
 
@@ -51,12 +69,12 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for where the project is going.
 
 ```
 config/app.php      platform name, institution, default course and theme, languages, accounts, e-mail
-config/menus.php    drawer, course tabs and side menus (ids, icons, links, translation keys)
+config/menus.php    menu (platform and course pages) and side menus (ids, icons, links, translation keys)
 lang/pt.json, en.json interface text
 includes/layout.php render_page(): builds the whole page
-includes/partials/  head, topbar, drawer, tabs, sidebar, page-header, footer
+includes/partials/  head, topbar, drawer, sidebar, page-header, footer
 assets/css/app.css  colour tokens (light/dark), spacing (--gutter) and components
-assets/js/app.js    theme toggle, responsive tabs, "/" focuses search
+assets/js/app.js    theme toggle, "/" focuses search
 courses/<slug>/     one folder per course: course.json + media/ (captions, images)
 includes/course.php helpers to read them (course(), course_lessons(), course_next_pending())
 themes/<id>/        visual themes: theme.json + CSS (+ logo, fonts)
@@ -81,7 +99,7 @@ Progress, notes, volume, speed and captions are saved in MySQL through `api/prog
 
 **Offline and data saver.** The site is an installable web app (`manifest.php`, `sw.js`). A student can save a lesson on the device and watch it without a connection; progress and notes made offline wait in a queue and are sent when the connection comes back. The data saver (on **On this device**, or automatic when the browser asks for it) stops videos from preloading and skips web fonts. Details: [docs/OFFLINE.md](docs/OFFLINE.md).
 
-**E-mail and notifications.** Mail goes through SMTP, PHP `mail()` or a log file (`config/mail.local.php`, see [docs/MAIL.md](docs/MAIL.md)). Enrolments, certificates and reminders create a notification in the bell and an e-mail in the user's language.
+**E-mail and notifications.** Mail goes through SMTP, PHP `mail()` or a log file (`.env`, see [docs/MAIL.md](docs/MAIL.md)). Enrolments, certificates and reminders create a notification in the bell and an e-mail in the user's language.
 
 ## Courses
 
@@ -152,18 +170,20 @@ Copyright © 2026 Salomão Pena and contributors. The code is licensed under the
 
 ## Em português
 
-O **SP.learn** é uma plataforma de EaD leve, da marca &lt;SP/&gt;, em PHP e Bootstrap 5.3, com a fonte Rajdhani. Tem barra de topo com menu hambúrguer, breadcrumb (instituição / curso), abas do curso com contadores, menu lateral, título com ações, tema claro/escuro e interface em português e inglês. Foi pensado primeiro para o telemóvel e usa a largura toda do navegador.
+O **SP.learn** é uma plataforma de EaD leve, da marca &lt;SP/&gt;, em PHP e Bootstrap 5.3, com a fonte Rajdhani. Tem barra de topo com menu hambúrguer, breadcrumb (instituição / curso), um só menu com as páginas do curso e da plataforma, título com ações, tema claro/escuro e interface em português e inglês. Foi pensado primeiro para o telemóvel e usa a largura toda do navegador.
 
+- **Instalar num servidor:** copia os ficheiros, cria uma base de dados vazia e abre logo o site; a página `install/` pede os dados e escreve o `.env`. No fim, apaga a pasta `install/`: **o site fica bloqueado enquanto ela existir**. Num computador de desenvolvimento, põe `SP_ENV=development` no `.env`.
+- **Palavras-passe e tokens:** ficam no `.env` (modelo em `.env.example`), que não vai para o Git. Em nginx, bloqueia-o com a regra indicada acima.
 - **Menus:** edita `config/menus.php`. Os textos ficam em `lang/pt.json` e `lang/en.json`.
-- **Nova página:** copia o exemplo acima para `pages/` e liga-a a uma aba em `config/menus.php`.
+- **Nova página:** copia o exemplo acima para `pages/` e liga-a ao menu em `config/menus.php`.
 - **Nova língua:** copia `lang/en.json`, traduz e acrescenta o código em `config/app.php`.
 - **Testes:** `php tools/check.php` e `php tools/smoke.php http://localhost/splearn`; o GitHub corre-os em cada *pull request*.
 - **Segurança e conduta:** [SECURITY.md](SECURITY.md) e [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **Aulas:** `pages/lessons.php` tem o leitor de vídeo (atalhos de teclado, gestos de toque, legendas, velocidade, retomar, notas).
 - **Sem internet:** a plataforma instala-se como aplicação. O aluno guarda aulas no aparelho e vê-as sem rede; o progresso feito sem rede é enviado quando a ligação volta. A poupança de dados não pré-carrega vídeos nem descarrega fontes. Ver [docs/OFFLINE.md](docs/OFFLINE.md).
-- **Avaliações, pauta e alunos em risco:** avaliações por módulo com correção automática, pauta com exportação CSV e alertas de risco com o motivo de cada alerta (aba **Relatórios**).
-- **E-mail e notificações:** SMTP em `config/mail.local.php` (guia em [docs/MAIL.md](docs/MAIL.md)); o sino no topo mostra as notificações. Cada utilizador tem uma página de perfil.
-- **Cursos:** cada curso é uma pasta `courses/<slug>/` com um `course.json` e as legendas em `media/`. Cria e edita na interface (aba **Editar curso**) ou com `php tools/courses.php new <slug>`. Os alunos inscrevem-se por curso (aberta, com aprovação ou fechada); o formador gere os inscritos na aba **Participantes**. Ao concluir todas as aulas, o aluno obtém um **certificado** com código e página pública de verificação. Guia completo: [docs/COURSES.md](docs/COURSES.md).
+- **Avaliações, pauta e alunos em risco:** avaliações por módulo com correção automática, pauta com exportação CSV e alertas de risco com o motivo de cada alerta (menu **Relatórios**).
+- **E-mail e notificações:** SMTP no `.env` (guia em [docs/MAIL.md](docs/MAIL.md)); o sino no topo mostra as notificações. Cada utilizador tem uma página de perfil.
+- **Cursos:** cada curso é uma pasta `courses/<slug>/` com um `course.json` e as legendas em `media/`. Cria e edita na interface (menu **Editar curso**) ou com `php tools/courses.php new <slug>`. Os alunos inscrevem-se por curso (aberta, com aprovação ou fechada); o formador gere os inscritos em **Participantes**. Ao concluir todas as aulas, o aluno obtém um **certificado** com código e página pública de verificação. Guia completo: [docs/COURSES.md](docs/COURSES.md).
 - **Temas:** pastas em `themes/`, escolhidas em **Administração → Aparência**. Os temas pagos (marca própria) precisam de licença. Guia: [docs/THEMES.md](docs/THEMES.md).
 - **Base de dados:** corre `php database/install.php` e depois `php database/create-admin.php`. Para testar localmente, `--demo` cria três contas (aluno, formador, admin) com a palavra-passe `demo-1234`.
 - **Contas e papéis:** entrada, registo e recuperação da palavra-passe ficam em `auth/`. O que cada papel pode fazer está em `config/roles.php`; os administradores gerem as contas em `pages/admin/users.php`.

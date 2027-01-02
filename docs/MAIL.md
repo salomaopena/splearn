@@ -4,9 +4,9 @@
 
 ## Escolher o método
 
-Em `config/app.php`, secção `mail`:
+No ficheiro `.env`, chave `SP_MAIL_DRIVER`:
 
-| `driver` | O que faz | Quando usar |
+| Valor | O que faz | Quando usar |
 |---|---|---|
 | `log` | Escreve as mensagens em `storage/mail.log`; nada sai do computador | desenvolvimento (por defeito) |
 | `mail` | Usa a função `mail()` do PHP | alojamentos que já têm correio configurado |
@@ -14,37 +14,27 @@ Em `config/app.php`, secção `mail`:
 
 ## Configurar SMTP
 
-1. Em `config/app.php`:
+1. No `.env` (não está no Git; o modelo é `.env.example`):
 
-```php
-'mail' => [
-    'driver'    => 'smtp',
-    'from'      => 'ead@escola.ao',
-    'from_name' => 'EaD da Escola',
-    'smtp'      => [
-        'host'       => 'mail.escola.ao',
-        'port'       => 587,          // 587 com 'tls' (STARTTLS) · 465 com 'ssl'
-        'encryption' => 'tls',
-        'user'       => 'ead@escola.ao',
-    ],
-],
+```
+SP_MAIL_DRIVER=smtp
+SP_MAIL_FROM=ead@escola.ao
+SP_MAIL_FROM_NAME="EaD da Escola"
+SP_SMTP_HOST=mail.escola.ao
+SP_SMTP_PORT=587
+SP_SMTP_ENCRYPTION=tls
+SP_SMTP_USER=ead@escola.ao
+SP_SMTP_PASS="a-palavra-passe-da-caixa"
 ```
 
-2. A palavra-passe **nunca** vai para `config/app.php` (que está no Git). Cria `config/mail.local.php` (está no `.gitignore`):
+   Porta 587 com `tls` (STARTTLS) ou 465 com `ssl`. Um `config/mail.local.php` antigo continua a funcionar.
 
-```php
-<?php
-return ['smtp' => ['pass' => 'a-palavra-passe-da-caixa']];
-```
-
-   Ou define a variável de ambiente `SP_SMTP_PASS`. Também existem `SP_SMTP_HOST`, `SP_SMTP_PORT`, `SP_SMTP_USER` e `SP_SMTP_ENCRYPTION`.
-
-3. Entra como administrador e abre **Admin → E-mail** → «Enviar teste». Se falhar, a página mostra a resposta do servidor (sem a palavra-passe).
+2. Entra como administrador e abre **Admin → E-mail** → «Enviar teste». Se falhar, a página mostra a resposta do servidor (sem a palavra-passe).
 
 Notas:
 - Gmail e Microsoft 365 pedem uma **palavra-passe de aplicação** (com verificação em dois passos ativa), não a palavra-passe normal.
-- O certificado TLS do servidor é verificado. Com um servidor interno de teste sem TLS, usa `'encryption' => 'none'`.
-- Em produção, define também `public_url` em `config/app.php`: é o endereço usado nas ligações dos e-mails.
+- O certificado TLS do servidor é verificado. Com um servidor interno de teste sem TLS, usa `SP_SMTP_ENCRYPTION=none`.
+- Em produção, define também `SP_PUBLIC_URL`: é o endereço usado nas ligações dos e-mails.
 
 ## Notificações
 

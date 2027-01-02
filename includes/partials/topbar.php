@@ -16,9 +16,9 @@ $langUrl   = current_url_with(['lang' => $nextLang]);
 ?>
 <header class="app-header">
   <div class="topbar">
-    <button class="icon-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#appDrawer"
+    <button class="icon-btn menu-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#appDrawer"
             aria-controls="appDrawer" aria-label="<?= e(t('app.menu_open')) ?>">
-      <i class="bi bi-list" aria-hidden="true"></i>
+      <i class="bi bi-list" aria-hidden="true"></i><span aria-hidden="true"><?= e(t('app.menu')) ?></span>
     </button>
 
     <a class="brand" href="<?= e(url('index.php')) ?>" aria-label="<?= e($app['name']) ?>">
@@ -80,9 +80,6 @@ $langUrl   = current_url_with(['lang' => $nextLang]);
           <li><a class="dropdown-item" href="<?= e(url('pages/profile.php')) ?>"><i class="bi bi-person me-2"></i><?= e(t('user.profile')) ?></a></li>
           <li><a class="dropdown-item" href="<?= e(url('pages/notifications.php')) ?>"><i class="bi bi-bell me-2"></i><?= e(t('notif.title')) ?></a></li>
           <li><a class="dropdown-item" href="<?= e(url('pages/certificates.php')) ?>"><i class="bi bi-award me-2"></i><?= e(t('drawer.certificates')) ?></a></li>
-          <?php if (can('users.manage')): ?>
-            <li><a class="dropdown-item" href="<?= e(url('pages/admin/users.php')) ?>"><i class="bi bi-person-gear me-2"></i><?= e(t('drawer.admin_users')) ?></a></li>
-          <?php endif; ?>
           <li><hr class="dropdown-divider"></li>
           <li>
             <form method="post" action="<?= e(url('auth/logout.php')) ?>">
@@ -101,3 +98,4 @@ $langUrl   = current_url_with(['lang' => $nextLang]);
       <input type="search" name="q" maxlength="100" placeholder="<?= e(t('app.search_hint')) ?>" aria-label="<?= e(t('app.search')) ?>">
     </form>
   </div>
+</header>
