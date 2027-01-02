@@ -9,9 +9,10 @@
  */
 declare(strict_types=1);
 
+require_once __DIR__ . '/images.php';
+
 const AVATAR_SIZE      = 256;
 const AVATAR_MAX_BYTES = 5_242_880;        // 5 MB upload
-const AVATAR_MAX_PIXELS = 40_000_000;      // refuse "decompression bombs" before GD allocates them
 
 function avatar_dir(): string
 {
@@ -67,35 +68,11 @@ function avatar_save(int $userId, array $file): ?string
 /** Also used by tools and tests: any local image file. */
 function avatar_from_file(int $userId, string $path): ?string
 {
-    if (!function_exists('imagecreatetruecolor') || !function_exists('imagewebp')) {
-        return 'avatar.err_gd';
-    }
-    $info = @getimagesize($path);
-    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
-        return 'avatar.err_type';
-    }
-    [$w, $h] = $info;
-    if ($w < 1 || $h < 1 || $w * $h > AVATAR_MAX_PIXELS) {
-        return 'avatar.err_type';
-    }
-    $src = match ($info[2]) {
-        IMAGETYPE_JPEG => @imagecreatefromjpeg($path),
-        IMAGETYPE_PNG  => @imagecreatefrompng($path),
-        IMAGETYPE_WEBP => @imagecreatefromwebp($path),
-    };
+    [$src, $problem] = image_open($path);
     if (!$src) {
-        return 'avatar.err_type';
+        return "avatar.err_$problem";
     }
-    // Phone photos are often stored sideways with an EXIF "orientation" flag.
-    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
-        $o = (int) (@exif_read_data($path)['Orientation'] ?? 1);
-        $rotated = match ($o) { 3 => imagerotate($src, 180, 0), 6 => imagerotate($src, -90, 0), 8 => imagerotate($src, 90, 0), default => null };
-        if ($rotated) {
-            imagedestroy($src);
-            $src = $rotated;
-            [$w, $h] = [imagesx($src), imagesy($src)];
-        }
-    }
+    [$w, $h] = [imagesx($src), imagesy($src)];
     // Centre square, scaled to AVATAR_SIZE.
     $side = min($w, $h);
     $dst  = imagecreatetruecolor(AVATAR_SIZE, AVATAR_SIZE);

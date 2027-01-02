@@ -32,6 +32,17 @@
   form.addEventListener('change', e => {
     if (e.target.matches('[data-qtype]')) e.target.closest('.ed-q').dataset.type = e.target.value;
   });
+  // Course cover: choosing a picture sends it, unless it is too big for the server.
+  form.addEventListener('change', e => {
+    const input = e.target;
+    if (!input.dataset.autosend || !input.files.length) return;
+    if (input.files[0].size > +input.dataset.max) {
+      input.value = '';
+      window.alert(input.dataset.maxText);
+      return;
+    }
+    form.requestSubmit?.(document.getElementById(input.dataset.autosend));
+  });
   const state = document.getElementById('ed-state');
   let dirty = form.dataset.dirty === '1';
   let submitting = false;

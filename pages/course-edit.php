@@ -68,6 +68,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && can('course.edit')) {
         } elseif ($action === 'upload') {
             [$name, $err] = editor_upload($slug, $_FILES['media_file'] ?? []);
             $err ? $errors[] = $err : flash('success', t('editor.uploaded', ['name' => "media/$name"]));
+        } elseif ($action === 'upload_cover') {
+            [$name, $err] = editor_cover_upload($slug, $_FILES['cover_file'] ?? []);
+            if ($err) {
+                $errors[] = $err;
+            } else {
+                $state['cover'] = "media/$name";
+                flash('success', t('editor.cover_uploaded'));
+            }
+        } elseif ($action === 'del_cover') {
+            unset($state['cover']);                                    // the file stays in media/ and can be deleted there
         } elseif (str_starts_with($action, 'del_media:')) {
             $name = substr($action, 10);
             if (editor_media_in_use($saved, $name) || editor_media_in_use($state, $name)) {
@@ -287,7 +297,24 @@ render_page([
           <?php $input('starts', $state['starts'] ?? '', t('editor.f_starts'), 'date'); ?>
           <?php $input('ends', $state['ends'] ?? '', t('editor.f_ends'), 'date'); ?>
           <?php $input('tags', implode(', ', (array) ($state['tags'] ?? [])), t('editor.f_tags'), 'text', ['placeholder' => 'PHP, MySQL']); ?>
-          <?php $input('cover', $state['cover'] ?? '', t('editor.f_cover'), 'text', ['list' => 'ed-media-files', 'placeholder' => 'media/capa.jpg']); ?>
+        </div>
+        <?php $cover = (string) ($state['cover'] ?? ''); $coverMb = fmt_number(floor(cover_max_bytes() / 104857.6) / 10); ?>
+        <div class="ed-cover" id="ed-cover" role="group" aria-labelledby="ed-cover-h">
+          <div class="ed-cover__preview">
+            <?php if ($cover !== ''): ?><img src="<?= e(course_asset(['slug' => $slug], $cover)) ?>" alt="<?= e(t('editor.cover_preview')) ?>">
+            <?php else: ?><span><i class="bi bi-image" aria-hidden="true"></i><?= e(t('editor.cover_none')) ?></span><?php endif; ?>
+          </div>
+          <div class="ed-cover__form">
+            <span class="ed-label" id="ed-cover-h"><?= e(t('editor.f_cover')) ?></span>
+            <div class="ed-upload__row">
+              <input class="form-control" type="file" id="f_cover_file" name="cover_file" accept="image/jpeg,image/png,image/webp" aria-labelledby="ed-cover-h" aria-describedby="cover-hint"
+                     data-autosend="f_cover_send" data-max="<?= cover_max_bytes() ?>" data-max-text="<?= e(t('editor.err_cover_size')) ?>">
+              <button type="submit" class="btn btn-ghost" id="f_cover_send" name="action" value="upload_cover" data-needs-file="f_cover_file"><i class="bi bi-upload me-1" aria-hidden="true"></i><?= e(t('editor.cover_send')) ?></button>
+              <?php if ($cover !== ''): ?><button type="submit" class="btn btn-ghost" name="action" value="del_cover"><i class="bi bi-trash3 me-1" aria-hidden="true"></i><?= e(t('editor.cover_remove')) ?></button><?php endif; ?>
+            </div>
+            <small class="ed-hint" id="cover-hint"><?= e(t('editor.cover_hint', ['max' => $coverMb])) ?></small>
+            <?php $input('cover', $cover, t('editor.cover_address'), 'text', ['list' => 'ed-media-files', 'placeholder' => 'media/capa.webp · https://…']); ?>
+          </div>
         </div>
       </section>
 

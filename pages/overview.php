@@ -43,11 +43,14 @@ render_page([
 ], function () use ($course, $modules, $lessonsTotal, $hoursTotal, $overall, $doneLessons, $quizResults, $nextQuizzes) { ?>
     <div class="row g-3">
       <div class="col-lg-8 col-xxl-9">
-        <section class="panel course-hero mb-3">
+        <section class="panel course-hero mb-3<?= isset($course['cover']) ? ' course-hero--cover' : '' ?>">
+          <?php if (isset($course['cover'])): ?><img class="course-hero__cover" src="<?= e(course_asset($course, $course['cover'])) ?>" alt=""><?php endif; ?>
+          <div class="course-hero__body">
           <div class="course-hero__kicker">&lt;<?= e($course['slug']) ?> /&gt;</div>
           <h2><?= e(tr($course['title'])) ?></h2>
           <?php if (isset($course['lead'])): ?><p><?= e(tr($course['lead'])) ?></p><?php endif; ?>
           <a href="<?= e(url('pages/lessons.php?l=' . urlencode(course_next_pending($course)['id']))) ?>" class="btn btn-grad"><i class="bi bi-play-fill me-1"></i><?= e(t('course.continue')) ?></a>
+          </div>
         </section>
 
         <?php if ($nextQuizzes): ?>

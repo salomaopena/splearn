@@ -304,6 +304,13 @@ a { text-decoration: none; }
 .course-hero h2 { font-size: 1.8rem; margin: .2rem 0 .4rem; }
 .course-hero p { color: var(--muted); margin-bottom: 1rem; max-width: 60ch; }
 
+/* With a cover: picture on top on phones, on the right on wide screens */
+.course-hero__cover { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: calc(var(--r) * .7); margin-bottom: var(--gap); }
+@media (min-width: 992px) {
+  .course-hero--cover { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); gap: var(--block); align-items: center; }
+  .course-hero--cover .course-hero__cover { order: 2; margin: 0; position: relative; z-index: 1; }
+}
+
 .module-list { list-style: none; margin: 0; padding: 0; }
 .module-list li { display: grid; grid-template-columns: auto 1fr; gap: .2rem .8rem; align-items: center; padding: var(--pad-y) var(--pad); border-top: 1px solid var(--line); }
 .module-list li:first-child { border-top: 0; }
