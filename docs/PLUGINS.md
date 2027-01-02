@@ -257,7 +257,7 @@ The core is AGPL: anyone may read it, and could remove the check. That is fine. 
 
 ## Python services
 
-**Decision (2026-12-14): the core stays in PHP.** It must install on cheap shared hosting (cPanel, PHP, MySQL), which most schools and resellers already have. A full rewrite in Python is not planned.
+**Decision (2026-12-14): the core stays in PHP** (since 2027-01-02, moving to [Laravel](ROADMAP.md#passagem-para-laravel)). It must install on cheap shared hosting (cPanel, PHP, MySQL), which most schools and resellers already have. A full rewrite in Python is not planned.
 
 Python is for **optional services** that need their own server (a VPS), installed only by those who want them:
 

@@ -90,3 +90,63 @@ jobs:
       - name: Server log
         if: failure()
         run: cat server.log
+
+  # The Laravel version (laravel/README.md).
+  laravel:
+    name: Laravel, PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.5']
+
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: splearn_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    defaults:
+      run:
+        working-directory: laravel
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_mysql, intl, sodium, curl, mbstring
+          coverage: none
+
+      - name: Install packages
+        run: composer install --no-interaction --no-progress
+
+      - name: Known vulnerabilities
+        run: composer audit
+
+      - name: Code style
+        run: php vendor/bin/pint --test
+
+      - name: Tests
+        run: php artisan test
+        env:
+          SP_DB_USER: root
+          SP_DB_PASS: root
+
+      # A copy without any setting, installed through the browser pages.
+      - name: Web installer test
+        run: |
+          mkdir ../../fresh && git -C .. archive HEAD | tar -x -C ../../fresh
+          cp -r vendor ../../fresh/laravel/vendor
+          cd ../../fresh/laravel
+          (cd public && PHP_CLI_SERVER_WORKERS=2 exec php -S 127.0.0.1:8001 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php > ../server.log 2>&1) &
+          for i in $(seq 1 20); do curl -s -o /dev/null http://127.0.0.1:8001/install/ && break; sleep 1; done
+          rm -f .env
+          php tests/install-http.php http://127.0.0.1:8001 --db=splearn_fresh --user=root --pass=root || { cat server.log storage/logs/*.log | grep -v '^#' | tail -n 50; exit 1; }

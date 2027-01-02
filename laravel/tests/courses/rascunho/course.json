@@ -1,0 +1,46 @@
+{
+ "slug": "rascunho",
+ "title": {
+  "pt": "Rascunho PT",
+  "en": "Rascunho EN"
+ },
+ "status": "draft",
+ "videos": {
+  "v": {
+   "src": "https://example.org/v.mp4"
+  }
+ },
+ "modules": [
+  {
+   "title": "M1",
+   "hours": 2,
+   "lessons": [
+    {
+     "id": "L1",
+     "title": "Um",
+     "video": "v"
+    },
+    {
+     "id": "L2",
+     "title": "Dois",
+     "video": "v"
+    }
+   ]
+  },
+  {
+   "title": "M2",
+   "lessons": [
+    {
+     "id": "L3",
+     "title": "Três",
+     "video": "v"
+    },
+    {
+     "id": "L4",
+     "title": "Quatro",
+     "video": "v"
+    }
+   ]
+  }
+ ]
+}

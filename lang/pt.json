@@ -154,6 +154,7 @@
   "setup.ok": "Certo",
   "setup.missing": "Em falta",
   "setup.req_php": "PHP 8.2 ou mais recente",
+  "setup.req_php83": "PHP 8.3 ou mais recente",
   "setup.req_pdo": "Extensão de MySQL",
   "setup.req_sodium": "Extensão de licenças",
   "setup.req_mb": "Extensão de texto",
