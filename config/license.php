@@ -9,7 +9,7 @@
  * grace_days: paid modules keep working this many days after the expiry date.
  */
 return [
-    'public_key' => null,
+    'public_key' => '01DYnhPQMKs4yw2y+pSlH2Rip4C74u5zI6qO1SUvlEQ=',
     'file'       => APP_ROOT . '/config/license.json',
     'grace_days' => 14,
 ];

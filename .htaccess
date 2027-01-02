@@ -2,4 +2,6 @@
 # Nginx does not read this file: add  location ~ /\.(?!well-known) { deny all; }
 <IfModule mod_alias.c>
   RedirectMatch 404 /\.(?!well-known(/|$))
+  # Key files must never be inside the site; if one is left here by mistake, do not hand it out.
+  RedirectMatch 404 (?i)\.(key|pem)$
 </IfModule>

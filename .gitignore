@@ -37,3 +37,7 @@ config/messaging.local.php
 config/sso.local.php
 config/payments.local.php
 storage/payments/
+
+# Other secrets (API keys, etc.)
+config/recaptcha.local.php
+chaves-splearn/
