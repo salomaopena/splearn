@@ -75,7 +75,7 @@ check($code === 503 && str_contains($html, 'install/'), "the site is blocked whi
 check($code === 503 && ! str_contains($html, '<form'), 'another visitor cannot install again');
 $html = $go('/install/')[1];
 check(str_contains($html, 'value="delete"') && ! str_contains($html, 'name="db_name"'), 'the last page offers to delete the folder');
-[$code, , $to] = $go('/install/', ['_token' => $token($html), '_method' => 'delete']);
+[$code, , $to] = $go('/install-folder', ['_token' => $token($html), '_method' => 'delete']);
 clearstatcache();
 check($code === 302 && ! is_dir("$root/public/install"), "the button deletes the folder ($code)");
 [$code, $html] = $go('/login');

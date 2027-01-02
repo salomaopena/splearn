@@ -36,4 +36,4 @@ Route::middleware('member')->group(function () {
 // Only while the folder public/install/ exists.
 Route::get('install', [InstallController::class, 'show'])->name('install');
 Route::post('install', [InstallController::class, 'store']);
-Route::delete('install', [InstallController::class, 'destroy']);
+Route::delete('install-folder', [InstallController::class, 'destroy'])->name('install.destroy');

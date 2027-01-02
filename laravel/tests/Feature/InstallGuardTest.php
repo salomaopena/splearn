@@ -34,7 +34,7 @@ class InstallGuardTest extends TestCase
         $this->get('/install')->assertStatus(503)->assertDontSee('<form', false);
         $this->app->detectEnvironment(fn () => 'testing');                       // without the form token
         $this->post('/install', ['db_name' => 'x'])->assertForbidden();
-        $this->delete('/install')->assertForbidden();
+        $this->delete('/install-folder')->assertForbidden();
         $this->assertTrue(Installer::present());
     }
 

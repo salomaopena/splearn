@@ -146,7 +146,7 @@ jobs:
           mkdir ../../fresh && git -C .. archive HEAD | tar -x -C ../../fresh
           cp -r vendor ../../fresh/laravel/vendor
           cd ../../fresh/laravel
-          PHP_CLI_SERVER_WORKERS=2 php -S 127.0.0.1:8001 -t public > server.log 2>&1 &
+          (cd public && PHP_CLI_SERVER_WORKERS=2 exec php -S 127.0.0.1:8001 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php > ../server.log 2>&1) &
           for i in $(seq 1 20); do curl -s -o /dev/null http://127.0.0.1:8001/install/ && break; sleep 1; done
           rm -f .env
-          php tests/install-http.php http://127.0.0.1:8001 --db=splearn_fresh --user=root --pass=root || { tail -50 server.log storage/logs/*.log; exit 1; }
+          php tests/install-http.php http://127.0.0.1:8001 --db=splearn_fresh --user=root --pass=root || { cat server.log storage/logs/*.log | grep -v '^#' | tail -n 50; exit 1; }

@@ -122,7 +122,10 @@ class InstallController extends Controller
         return redirect(url('install').'/');
     }
 
-    /** Deletes the installer folder, which opens the site. */
+    /**
+     * Deletes the installer folder, which opens the site. Its address is outside that folder on purpose: Windows does not
+     * delete a folder while a program in it is running.
+     */
     public function destroy(Request $request): RedirectResponse
     {
         abort_unless($request->session()->get('installed_here') && ! app()->environment('development'), 403);

@@ -21,7 +21,7 @@ class InstallGuard
         if (! Installer::present()) {
             return config('app.key') ? $next($request) : self::page('setup.db_title', 'setup.db_missing', "php artisan key:generate\nphp artisan migrate\nphp artisan splearn:admin");
         }
-        if ($request->is('install') || app()->environment('development', 'testing')) {
+        if ($request->is('install', 'install-folder') || app()->environment('development', 'testing')) {
             return $next($request);
         }
 
