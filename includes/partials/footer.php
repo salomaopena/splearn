@@ -17,7 +17,7 @@
   <?php endif; ?>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="<?= e(asset_url('assets/vendor/bootstrap/bootstrap.bundle.min.js')) ?>"></script>
 <script src="<?= e(asset_url('assets/js/app.js')) ?>"></script>
 <?php foreach ($page['scripts'] as $src): ?>
 <script src="<?= e($src) ?>"></script>

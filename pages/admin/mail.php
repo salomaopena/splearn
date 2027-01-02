@@ -37,6 +37,9 @@ render_page([
 ], function () use ($cfg, $result, $logged, $user) {
     $s = $cfg['smtp']; ?>
   <p class="text-body-secondary"><?= e(t('mail.admin_intro')) ?></p>
+  <?php if (!config('app')['public_url']): ?>
+    <div class="flash flash--warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span><?= e(t('mail.no_public_url')) ?></span></div>
+  <?php endif; ?>
   <?php if ($result): ?>
     <div class="flash flash--<?= e($result[0]) ?>" role="status"><i class="bi <?= $result[0] === 'success' ? 'bi-check2-circle' : 'bi-exclamation-octagon' ?>" aria-hidden="true"></i><span><?= e($result[1]) ?></span></div>
   <?php endif; ?>

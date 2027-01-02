@@ -12,7 +12,7 @@
  * Active plugins add their own items (plugin.json "menus"); see includes/plugins.php plugin_menus().
  */
 return [
-    // Everything opens from the hamburger menu (includes/partials/drawer.php); the top bar stays the same size.
+    // The hamburger menu (includes/partials/drawer.php) has every page: these links and the pages of the course below.
     // General links. Those with 'perm' go to the group "Management".
     'drawer' => [
         ['id' => 'catalog',      'label' => 'drawer.catalog',      'icon' => 'bi-collection-play',   'href' => 'pages/courses.php'],
@@ -27,17 +27,18 @@ return [
         ['id' => 'admin_mail',   'label' => 'drawer.admin_mail',   'icon' => 'bi-envelope-at',       'href' => 'pages/admin/mail.php',    'perm' => 'mail.manage'],
     ],
 
-    // Pages of the current course: first group of the menu. (The key is called 'tabs' because plugins use that name.)
+    // Pages of the current course. All are in the hamburger menu; those with 'fixed' are always in the bar under the top bar,
+    // and the others show up there only while they are open (menu_bar() in includes/layout.php). Keep at most 6 fixed.
     'tabs' => [
-        ['id' => 'overview',     'label' => 'tab.overview',     'icon' => 'bi-house-door',        'href' => 'pages/overview.php'],
-        ['id' => 'lessons',      'label' => 'tab.lessons',      'icon' => 'bi-play-btn',          'href' => 'pages/lessons.php',             'count' => 'lessons'],
+        ['id' => 'overview',     'label' => 'tab.overview',     'icon' => 'bi-house-door',        'href' => 'pages/overview.php', 'fixed' => true],
+        ['id' => 'lessons',      'label' => 'tab.lessons',      'icon' => 'bi-play-btn',          'href' => 'pages/lessons.php',             'count' => 'lessons', 'fixed' => true],
         ['id' => 'assignments',  'label' => 'tab.assignments',  'icon' => 'bi-clipboard-check',   'href' => 'pages/tab.php?id=assignments',  'placeholder' => true],
-        ['id' => 'quizzes',      'label' => 'tab.quizzes',      'icon' => 'bi-patch-question',    'href' => 'pages/quizzes.php',             'count' => 'quizzes'],
+        ['id' => 'quizzes',      'label' => 'tab.quizzes',      'icon' => 'bi-patch-question',    'href' => 'pages/quizzes.php',             'count' => 'quizzes', 'fixed' => true],
         ['id' => 'forum',        'label' => 'tab.forum',        'icon' => 'bi-chat-square-text',  'href' => 'pages/tab.php?id=forum',        'placeholder' => true],
         ['id' => 'materials',    'label' => 'tab.materials',    'icon' => 'bi-folder2-open',      'href' => 'pages/tab.php?id=materials',    'placeholder' => true],
-        ['id' => 'grades',       'label' => 'tab.grades',       'icon' => 'bi-journal-check',     'href' => 'pages/grades.php',              'perm' => 'grades.manage'],
-        ['id' => 'participants', 'label' => 'tab.participants', 'icon' => 'bi-people',            'href' => 'pages/participants.php',        'perm' => 'participants.view', 'count' => 'pending'],
-        ['id' => 'reports',      'label' => 'tab.reports',      'icon' => 'bi-graph-up',          'href' => 'pages/reports.php',             'perm' => 'reports.view'],
+        ['id' => 'grades',       'label' => 'tab.grades',       'icon' => 'bi-journal-check',     'href' => 'pages/grades.php',              'perm' => 'grades.manage', 'fixed' => true],
+        ['id' => 'participants', 'label' => 'tab.participants', 'icon' => 'bi-people',            'href' => 'pages/participants.php',        'perm' => 'participants.view', 'count' => 'pending', 'fixed' => true],
+        ['id' => 'reports',      'label' => 'tab.reports',      'icon' => 'bi-graph-up',          'href' => 'pages/reports.php',             'perm' => 'reports.view', 'fixed' => true],
         ['id' => 'settings',     'label' => 'tab.settings',     'icon' => 'bi-pencil-square',     'href' => 'pages/course-edit.php',         'perm' => 'course.edit'],
     ],
 

@@ -5,6 +5,7 @@
 
 define('APP_ROOT', dirname(__DIR__));
 require_once __DIR__ . '/env.php';
+require_once __DIR__ . '/errors.php';
 
 /** Project settings and menus, loaded once. */
 function config(string $file): array

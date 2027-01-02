@@ -122,7 +122,7 @@ render_page([
     'active_side' => $sec,
     'styles'      => ['assets/css/admin.css'],
     'scripts'     => in_array($sec, ['summary', 'progress', 'activity'], true) && $n
-        ? ['https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js', 'assets/js/reports.js'] : [],
+        ? ['assets/vendor/chart.umd.min.js', 'assets/js/reports.js'] : [],
     'actions'     => function () use ($periods, $period, $sec) { ?>
         <?php if (in_array($sec, ['summary', 'progress', 'activity'], true)): ?>
         <div class="dropdown">

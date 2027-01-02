@@ -23,7 +23,7 @@ The documentation (`*.md`, `docs/`) and the sample courses (`courses/*/course.js
 
 ## Third-party components / Componentes de terceiros
 
-Loaded from public CDNs; not part of this repository.
+Bootstrap, Bootstrap Icons and Chart.js are copied in `assets/vendor/` with their licences. The others are loaded from their public servers and are not part of this repository.
 
 | Component | License | Source |
 |---|---|---|

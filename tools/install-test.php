@@ -79,5 +79,18 @@ check($code === 200, 'the site opens');
 [$code] = $get('/auth/login.php', ['csrf' => $csrf($html), 'email' => $data['email'], 'password' => $data['password'], 'next' => '']);
 [$admin, $html] = $get('/pages/admin/users.php');
 check($code === 303 && $admin === 200 && str_contains($html, 'dona@escola.local'), 'the administrator signs in and manages users');
+
+// Real site (SP_ENV=production): the reset link ignores a forged Host, and errors show nothing internal.
+$reset = curl_init($base . '/auth/forgot.php');
+curl_setopt_array($reset, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEFILE => '', CURLOPT_HTTPHEADER => ['Host: evil.test']]);
+$form = (string) curl_exec($reset);
+curl_setopt_array($reset, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['csrf' => $csrf($form), 'email' => $data['email']])]);
+curl_exec($reset);
+$mail = (string) @file_get_contents("$root/storage/mail.log");
+check(str_contains($mail, $base . '/auth/reset.php?token=') && !str_contains($mail, 'evil.test'), 'the password link uses SP_PUBLIC_URL, not the Host header');
+file_put_contents("$root/pages/zz-error.php", "<?php require __DIR__ . '/../includes/layout.php'; db()->query('SELECT secret_column FROM no_such_table');");
+[$code, $html] = $get('/pages/zz-error.php');
+unlink("$root/pages/zz-error.php");
+check($code === 500 && str_contains($html, 'Algo correu mal') && !preg_match('/no_such_table|zz-error|SQLSTATE/', $html), 'an error shows a plain page without details');
 echo $failed ? "\n$failed failed\n" : "\nInstaller OK\n";
 exit($failed ? 1 : 0);
