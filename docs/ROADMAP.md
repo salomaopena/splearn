@@ -142,6 +142,15 @@ Regras simples:
 - cada *pull request* com uma única mudança e uma descrição em português ou inglês
 - nada de dependências pesadas sem discussão prévia numa *issue*
 
+## Passagem para Laravel
+
+Decidida a 2027-01-02. A versão em Laravel é feita ao lado da atual, na pasta [`laravel/`](../laravel/README.md). A atual continua a ser a que se usa, sem funcionalidades novas, até a outra fazer o mesmo. Base de dados, cursos, textos, temas e licenças são os mesmos.
+
+1. **Base** ✅: instalador, entrada, registo, recuperação da palavra-passe, permissões, menu, catálogo, inscrição e página do curso.
+2. **Aulas:** leitor de vídeo, progresso, notas pessoais, modo offline, pesquisa, perfil e notificações.
+3. **Avaliação:** avaliações, pauta, certificados e relatórios.
+4. **Gestão e plugins:** editor de cursos, participantes, administração, plugins livres, módulos pagos e ligação ao SP.edu. No fim, o pacote pronto a instalar.
+
 ## Sustentabilidade
 
 O projeto deve poder pagar quem o mantém, sem deixar de ser aberto. O modelo previsto:
@@ -162,4 +171,4 @@ O nome e o logótipo são marcas registadas. O código pode ser copiado; o nome 
 - **Preços e forma de venda** dos módulos pagos e do alojamento.
 - ~~**PHP ou Python:**~~ ✅ decidido (2026-12-14): o núcleo fica em PHP, para instalar em qualquer hospedagem partilhada. Python só em serviços opcionais, ligados por API, para quem tiver VPS. Ver [PLUGINS.md](PLUGINS.md#python-services).
 - ~~**Nome do projeto:**~~ ✅ SP.learn. Falta o domínio.
-- ~~**Framework:**~~ ✅ decidido: PHP simples, sem framework. Instala-se copiando os ficheiros, sem Composer.
+- ~~**Framework:**~~ ✅ decidido (2027-01-02): o SP.learn passa para Laravel, para a segurança assentar em código já muito testado. A instalação continua a ser copiar os ficheiros e abrir `install/`: o pacote já leva o Laravel, por isso a escola não precisa do Composer. Pede PHP 8.3 ou mais recente.

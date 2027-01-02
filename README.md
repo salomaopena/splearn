@@ -6,6 +6,8 @@ Built mobile first: every page is in the hamburger menu, and the bar under the t
 
 Open `http://localhost/splearn/` with XAMPP's Apache running. It needs PHP 8.2 or newer with `pdo_mysql` and `sodium`; the `intl` extension is optional and gives localized dates and numbers.
 
+The next version, in Laravel, is being built in [`laravel/`](laravel/README.md). It is not ready for real use yet.
+
 ## Installing on a server
 
 1. Copy the files to the site folder and create an empty database in the hosting panel.
@@ -18,7 +20,7 @@ On a development computer put `SP_ENV=development` in `.env`: the folder then do
 
 ```
 location ~ /\. { deny all; }
-location ~ ^/(config|database|includes|lang|storage|tools)/ { deny all; }
+location ~ ^/(config|database|includes|lang|laravel|storage|tools)/ { deny all; }
 location ~* \.(key|pem)$ { deny all; }
 ```
 
