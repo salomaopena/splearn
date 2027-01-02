@@ -1,9 +1,0 @@
-# The address of the site should point at public/. When the host does not allow that, this file sends every request
-# there, so nothing else in this folder can be opened. Nginx does not read it: set "root" to public/ instead.
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteRule ^(.*)$ public/$1 [L]
-</IfModule>
-<IfModule !mod_rewrite.c>
-  Require all denied
-</IfModule>

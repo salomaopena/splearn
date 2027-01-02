@@ -1,28 +1,47 @@
-# Local settings and secrets
-config/database.local.php
-config/mail.local.php
-config/license.json
+*.log
+.DS_Store
 .env
-*.secret.key
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+Thumbs.db
 
-# Large media: keep videos and audio out of git (captions and images are fine)
-assets/media/
+# Secrets and personal data
+*.secret.key
+*.pem
+chaves-splearn/
+config/*.local.php
+config/license.json
+/storage/course-history/
+/storage/payments/
+/storage/video-uploads/
+
+# Large media: videos and audio stay out of git (captions and images are fine)
 courses/*/media/*.mp4
 courses/*/media/*.webm
 courses/*/media/*.mp3
 courses/*/media/*.m4a
 !courses/programacao-web/media/bunny-audio.m4a
-
-# OS / editor
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
-
-# Profile photos (personal data) and the key that names them
-uploads/avatars/
-storage/avatar.key
-storage/badge-key.pem
 
 # Paid modules and themes: commercial licence, kept in a private repository. Never commit them here.
 /plugins/institution-reports/
@@ -31,13 +50,3 @@ storage/badge-key.pem
 /plugins/sso/
 /themes/escola-pro/
 /.git-plugins/
-
-# Plugin secrets (bot tokens, SSO client secrets, payment keys)
-config/messaging.local.php
-config/sso.local.php
-config/payments.local.php
-storage/payments/
-
-# Other secrets (API keys, etc.)
-config/recaptcha.local.php
-chaves-splearn/

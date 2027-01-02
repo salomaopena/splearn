@@ -67,7 +67,7 @@
   "$defs": {
     "quiz": {
       "type": "object",
-      "description": "Quiz at the end of the module, graded automatically (includes/quiz.php).",
+      "description": "Quiz at the end of the module, graded automatically.",
       "required": ["id", "title", "questions"],
       "properties": {
         "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,40}$", "description": "Unique in the course. Attempts are stored under it." },

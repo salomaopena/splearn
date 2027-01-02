@@ -135,7 +135,7 @@ Boas primeiras tarefas para quem chega:
 - corrigir legendas e transcrições
 - escrever uma aula em Markdown
 - melhorar a acessibilidade de um componente
-- escrever testes para `api/progress.php`
+- escrever testes em `tests/`
 
 Regras simples:
 - código e nomes em inglês; textos da interface em `lang/`
@@ -144,7 +144,7 @@ Regras simples:
 
 ## Passagem para Laravel
 
-Decidida a 2027-01-02. A versão em Laravel é feita ao lado da atual, na pasta [`laravel/`](../laravel/README.md). A atual continua a ser a que se usa, sem funcionalidades novas, até a outra fazer o mesmo. Base de dados, cursos, textos, temas e licenças são os mesmos.
+Decidida a 2027-01-02. Desde o mesmo dia, a versão em Laravel está na pasta principal do projeto e a anterior, em PHP simples, foi apagada à medida que foi substituída. O que falta passar está em [`legacy/`](../legacy/README.md), só para consulta. Enquanto as etapas 3 e 4 não acabarem, a plataforma não serve para alunos reais. Base de dados, cursos, textos, temas e licenças são os mesmos.
 
 1. **Base** ✅: instalador, entrada, registo, recuperação da palavra-passe, permissões, menu, catálogo, inscrição e página do curso.
 2. **Aulas** ✅: leitor de vídeo, progresso, notas pessoais, modo offline, pesquisa, perfil e notificações.

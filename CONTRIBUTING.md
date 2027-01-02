@@ -13,34 +13,37 @@ Obrigado por quereres ajudar! Este projeto é uma plataforma de ensino a distân
 
 ## Preparar o ambiente
 
-1. Instala o [XAMPP](https://www.apachefriends.org/) com PHP 8.2 ou mais recente e as extensões `pdo_mysql`, `intl` e `sodium`.
-2. Copia o projeto para `htdocs/` (por exemplo `htdocs/splearn`).
-3. Copia `.env.example` para `.env` e muda `SP_ENV` para `development` (senão o site fica bloqueado enquanto existir a pasta `install/`).
-4. Arranca o Apache e o MySQL e cria a base de dados com contas de teste:
+1. Instala o [XAMPP](https://www.apachefriends.org/) com PHP 8.3 ou mais recente e as extensões `pdo_mysql`, `intl`, `sodium` e `gd`, e o [Composer](https://getcomposer.org/).
+2. Copia o projeto para `htdocs/` (por exemplo `htdocs/splearn`) e corre `composer install` nessa pasta.
+3. Copia `.env.example` para `.env` e muda `SP_ENV` para `development` (senão o site fica bloqueado enquanto existir a pasta `public/install/`). Preenche `SP_DB_NAME`, `SP_DB_USER` e `SP_DB_PASS`.
+4. Arranca o Apache e o MySQL e cria as tabelas e as contas de teste:
    ```bash
-   php database/install.php --demo
+   php artisan key:generate
+   php artisan migrate
+   php artisan splearn:demo
    ```
 5. Abre `http://localhost/splearn/` e entra com `aluno@demo.local`, `formador@demo.local` ou `admin@demo.local`. A palavra-passe é `demo-1234`.
 
-Para outro utilizador ou outra palavra-passe do MySQL, muda `SP_DB_USER` e `SP_DB_PASS` no `.env` (este ficheiro não vai para o git).
+O `.env` não vai para o git.
 
 ## Onde fica cada coisa
 
 | Pasta | O que tem |
 |---|---|
-| `config/` | aplicação, menus, papéis e permissões, base de dados, licença |
+| `config/` | `splearn.php` (aplicação), `menus.php`, `roles.php` (papéis e permissões) |
 | `lang/` | textos da interface (`pt.json`, `en.json`) |
-| `includes/` | núcleo: layout, autenticação, progresso, plugins, *hooks* |
-| `includes/partials/` | partes do layout (barra de topo, menu, …) |
-| `pages/` | páginas; cada uma chama `render_page()` |
-| `api/` | pontos JSON usados pelo JavaScript |
+| `app/Courses/` | cursos, inscrições, aulas, progresso |
+| `app/Support/` | menus, temas, notificações, instalador |
+| `app/Http/`, `routes/` | páginas e endereços |
+| `resources/views/` | HTML (Blade) |
+| `public/assets/` | CSS, JS, imagens |
+| `public/install/` | instalador web; apaga-se no servidor depois de instalar |
 | `courses/` | cursos: um `course.json` por pasta ([docs/COURSES.md](docs/COURSES.md)) |
 | `themes/` | temas visuais ([docs/THEMES.md](docs/THEMES.md)) |
 | `plugins/` | módulos opcionais ([docs/PLUGINS.md](docs/PLUGINS.md)) |
-| `tools/` | verificações e comandos (`check.php`, `smoke.php`, `courses.php`, …) |
-| `install/` | instalador web; apaga-se no servidor depois de instalar |
 | `database/migrations/` | alterações à base de dados, por ordem |
-| `assets/` | CSS, JS, imagens |
+| `tests/` | testes automáticos |
+| `legacy/` | código PHP antigo que falta passar para Laravel ([legacy/README.md](legacy/README.md)) |
 
 ## Regras
 
@@ -57,22 +60,23 @@ Para outro utilizador ou outra palavra-passe do MySQL, muda `SP_DB_USER` e `SP_D
 - Usa as variáveis de cor (`--primary`, `--line`, …), nunca cores fixas, para que os temas claro e escuro continuem a funcionar.
 
 **Segurança** (obrigatório)
-- SQL só com *prepared statements* (`db()->prepare(...)->execute([...])`).
-- Tudo o que vai para HTML passa por `e()`. No JavaScript, usa `textContent`, nunca `innerHTML` com dados.
-- Todo o formulário e todo o pedido que muda dados levam CSRF (`csrf_field()` e `csrf_valid()`).
-- As permissões são verificadas pela permissão, nunca pelo papel: `can('reports.view')` e `'permission' => ...` em `render_page()`. Esconder o menu não chega.
+- SQL pelo Eloquent ou pelo *query builder*, nunca com dados juntos ao texto da consulta.
+- Tudo o que vai para HTML passa por `{{ }}`, nunca `{!! !!}` com dados. No JavaScript, usa `textContent`, nunca `innerHTML` com dados.
+- Todo o formulário e todo o pedido que muda dados levam `@csrf`.
+- As permissões são verificadas pela permissão, nunca pelo papel: `$user->can('reports.view')` e o *middleware* `can:`. Esconder o menu não chega.
 - Nunca guardes segredos no repositório.
 
 **Base de dados**
-- Uma mudança = um ficheiro novo em `database/migrations/` (`004_descricao.sql`). Nunca edites uma migração já publicada.
+- Uma mudança = um ficheiro novo em `database/migrations/` (`004_descricao.sql`). Nunca edites uma migração já publicada. `php artisan migrate` só aplica as `.sql` novas se houver também uma migração do Laravel que as chame: copia `2027_01_02_000000_create_splearn_tables.php` com outro nome.
 
 ## Verificar antes de enviar
 
 ```bash
-php tools/check.php                              # sintaxe PHP, traduções, plugin.json
-php tools/smoke.php http://localhost/splearn    # entrada, papéis, CSRF, API (precisa de install.php --demo)
+php artisan splearn:check     # traduções, cursos, temas, plugin.json
+php artisan test              # só usa a base de dados splearn_testing (cria-a antes)
+php vendor/bin/pint           # acerta o estilo do código
 ```
-O GitHub corre os mesmos testes em cada *pull request* (`.github/workflows/ci.yml`), em PHP 8.2, 8.4 e 8.5 com MariaDB. Depois testa à mão no telemóvel (ou no modo telemóvel do navegador), nos dois temas e nas duas línguas.
+O GitHub corre os mesmos testes em cada *pull request* (`.github/workflows/ci.yml`), em PHP 8.3, 8.4 e 8.5 com MariaDB. Depois testa à mão no telemóvel (ou no modo telemóvel do navegador), nos dois temas e nas duas línguas.
 
 ## Pull requests
 
@@ -101,13 +105,13 @@ Thank you for helping! This project is a lightweight e-learning platform built t
 
 ## Setup
 
-1. Install [XAMPP](https://www.apachefriends.org/) with PHP 8.2+ and the `pdo_mysql`, `intl` and `sodium` extensions.
-2. Copy the project into `htdocs/` (e.g. `htdocs/splearn`).
-3. Copy `.env.example` to `.env` and set `SP_ENV=development` (otherwise the site is blocked while `install/` exists).
-4. Start Apache and MySQL, then create the database with test accounts: `php database/install.php --demo`.
+1. Install [XAMPP](https://www.apachefriends.org/) with PHP 8.3+ and the `pdo_mysql`, `intl`, `sodium` and `gd` extensions, and [Composer](https://getcomposer.org/).
+2. Copy the project into `htdocs/` (e.g. `htdocs/splearn`) and run `composer install` there.
+3. Copy `.env.example` to `.env` and set `SP_ENV=development` (otherwise the site is blocked while `public/install/` exists). Fill in `SP_DB_NAME`, `SP_DB_USER` and `SP_DB_PASS`.
+4. Start Apache and MySQL, then create the tables and test accounts: `php artisan key:generate`, `php artisan migrate`, `php artisan splearn:demo`.
 5. Open `http://localhost/splearn/` and sign in as `aluno@demo.local`, `formador@demo.local` or `admin@demo.local`. The password is `demo-1234`.
 
-For different MySQL credentials, set `SP_DB_USER` and `SP_DB_PASS` in `.env` (ignored by git).
+`.env` is ignored by git.
 
 ## Rules
 
@@ -122,18 +126,18 @@ For different MySQL credentials, set `SP_DB_USER` and `SP_DB_PASS` in `.env` (ig
 - Use the colour variables (`--primary`, `--line`, …), never fixed colours.
 
 **Security** (required)
-- SQL only through prepared statements.
-- Everything printed into HTML goes through `e()`. In JavaScript, use `textContent`, never `innerHTML` with data.
-- Every form and every request that changes data carries CSRF (`csrf_field()` and `csrf_valid()`).
-- Check permissions, never roles: `can('reports.view')` and `'permission' => ...` in `render_page()`. Hiding a menu item is not enough.
+- SQL through Eloquent or the query builder, never with data joined to the text of the query.
+- Everything printed into HTML goes through `{{ }}`, never `{!! !!}` with data. In JavaScript, use `textContent`, never `innerHTML` with data.
+- Every form and every request that changes data carries `@csrf`.
+- Check permissions, never roles: `$user->can('reports.view')` and the `can:` middleware. Hiding a menu item is not enough.
 - Never commit secrets.
 
 **Database**
-- One change = one new file in `database/migrations/` (`004_description.sql`). Never edit a migration that has been released.
+- One change = one new file in `database/migrations/` (`004_description.sql`). Never edit a migration that has been released. `php artisan migrate` only applies new `.sql` files when a Laravel migration calls them: copy `2027_01_02_000000_create_splearn_tables.php` under a new name.
 
 ## Check before sending
 
-Run `php tools/check.php` (PHP syntax, translations, every `plugin.json`) and `php tools/smoke.php http://localhost/splearn` (sign-in, roles, CSRF, API; needs `install.php --demo`). GitHub runs the same checks on every pull request. Then test by hand on a phone (or the browser's phone mode), in both themes and both languages.
+Run `php artisan splearn:check` (translations, courses, themes, every `plugin.json`), `php artisan test` (only uses the database `splearn_testing`; create it first) and `php vendor/bin/pint` (code style). GitHub runs the same checks on every pull request. Then test by hand on a phone (or the browser's phone mode), in both themes and both languages.
 
 ## Pull requests
 

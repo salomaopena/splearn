@@ -2,6 +2,8 @@
 
 > **English summary.** Each course is a folder `courses/<slug>/` with a `course.json` file (schema: `courses/course.schema.json`) and its own `media/` folder for captions and images. Teachers and admins create and edit courses in the interface (the "Edit course" tab, `pages/course-edit.php`) or with `php tools/courses.php new <slug>`; the editor validates the course before saving, keeps the previous version in `storage/course-history/` and never changes lesson ids. Students who complete every lesson get a certificate with a public verification page (`certificate.php?c=CODE`); turn it off with `"certificate": false`. Drafts are visible only to teachers and admins. Students must enroll in a course to follow it; each course sets `"enrollment"` to `open` (one click), `approval` (a teacher approves) or `closed` (teachers enroll students in Participants). Students' progress is stored in MySQL under the course slug and lesson ids, so never rename them once published. Course content is open: CC BY-SA 4.0 unless the course says otherwise.
 
+> ⚠️ O editor de cursos, o envio de vídeos, os certificados, as avaliações, os Participantes e o comando `tools/courses.php` ainda não estão na versão em Laravel: por agora, um curso cria-se copiando uma pasta de `courses/` ([plano](ROADMAP.md#passagem-para-laravel)).
+
 Cada curso é **uma pasta** com um ficheiro `course.json`. Não é preciso mexer em PHP nem na base de dados para criar um curso.
 
 Assim, os cursos podem:
@@ -22,7 +24,7 @@ courses/
 
 ## Editar na interface
 
-Professores e administradores têm no menu **Editar curso** (`pages/course-edit.php`). Na Visão geral há também o botão «Editar curso», e no catálogo o botão «Novo curso».
+Professores e administradores têm no menu **Editar curso**. Na Visão geral há também o botão «Editar curso», e no catálogo o botão «Novo curso».
 
 - **Novo curso:** escreve o título e o nome da pasta (o *slug*, sugerido a partir do título). O curso nasce como rascunho, com um módulo, uma aula e um vídeo de exemplo.
 - **Detalhes:** título e descrição em cada língua da interface, formador, estado (rascunho ou publicado), nível, datas, etiquetas, capa.
@@ -32,7 +34,7 @@ Professores e administradores têm no menu **Editar curso** (`pages/course-edit.
 
 Como funciona:
 - Os botões de adicionar, apagar e mover **só mudam o formulário**. Nada é gravado até carregares em **Guardar**. Se saíres da página com alterações por guardar, o navegador avisa.
-- Antes de gravar, o curso é validado com as mesmas regras de `php tools/check.php`. Se houver erros, nada é gravado e os erros aparecem no topo.
+- Antes de gravar, o curso é validado com as mesmas regras de `php artisan splearn:check`. Se houver erros, nada é gravado e os erros aparecem no topo.
 - A versão anterior fica em `storage/course-history/<slug>/` (as últimas 20). Para voltar atrás, copia uma delas para `courses/<slug>/course.json`.
 - Se outra pessoa gravou o mesmo curso depois de abrires o editor, a gravação é recusada para não apagar o trabalho dela.
 - O editor nunca muda o `slug` nem o código (`id`) das aulas, para não perder o progresso dos alunos.
@@ -50,7 +52,7 @@ Isto cria `courses/python-para-dados/` como **rascunho**, com um módulo e uma a
 Depois:
 1. Edita na interface ou no `course.json`. O VS Code mostra os erros enquanto escreves, graças à linha `"$schema"`.
 2. Põe os vídeos em `media/` ou usa endereços `https://` (ver [Vídeos](#vídeos)).
-3. Corre `php tools/check.php` para verificar o curso.
+3. Corre `php artisan splearn:check` para verificar o curso.
 4. Muda `"status"` para `"published"`. O curso aparece no catálogo.
 
 `php tools/courses.php list` mostra todos os cursos e os erros que tiverem.
@@ -112,7 +114,7 @@ Depois:
 
 O `src` de um vídeo pode ser:
 
-- **Um ficheiro enviado no editor** (MP4 com H.264, ou WebM). O botão «Enviar vídeo» manda o ficheiro aos bocados, por isso funciona em alojamentos com limites baixos de `upload_max_filesize`, e continua onde parou se a rede falhar. O endereço, o tipo e a duração ficam preenchidos; falta só guardar o curso. O tamanho máximo é `video_max_mb` em `config/app.php` (500 MB; `0` desliga os envios). Os envios a meio ficam em `storage/video-uploads/` e são apagados ao fim de 3 dias.
+- **Um ficheiro enviado no editor** (MP4 com H.264, ou WebM). O botão «Enviar vídeo» manda o ficheiro aos bocados, por isso funciona em alojamentos com limites baixos de `upload_max_filesize`, e continua onde parou se a rede falhar. O endereço, o tipo e a duração ficam preenchidos; falta só guardar o curso. O tamanho máximo é `video_max_mb` em `config/splearn.php` (500 MB; `0` desliga os envios). Os envios a meio ficam em `storage/video-uploads/` e são apagados ao fim de 3 dias.
 - **Um vídeo do YouTube**: cola o endereço do vídeo (`watch?v=`, `youtu.be`, `shorts` ou `live`; listas e canais não). Serve para vídeos públicos ou não listados que permitam incorporação. O progresso, as notas, a transcrição (se houver `captions`) e a conclusão aos 90 % funcionam como nos outros. Não dá para guardar sem rede, e nada é pedido ao YouTube antes de o aluno carregar em reproduzir.
 - **Outro endereço** `https://…` direto para um ficheiro `.mp4` ou `.webm`, ou um ficheiro copiado para `media/`.
 
@@ -210,7 +212,7 @@ Cada módulo pode terminar com **uma avaliação**, corrigida automaticamente. C
 - **Acrescentar** aulas ou módulos a um curso publicado é seguro.
 - **Remover** uma aula: o progresso antigo dessa aula deixa de contar, mas não é apagado.
 - **Mudar** um `id` ou o `slug` faz o progresso "desaparecer" para os alunos. Se for mesmo preciso, migra os dados em SQL (`UPDATE lesson_progress SET lesson_id = …`).
-- O curso que abre primeiro é `default_course` em `config/app.php`. Depois, cada pessoa fica no último curso que abriu.
+- O curso que abre primeiro é `default_course` em `config/splearn.php`. Depois, cada pessoa fica no último curso que abriu.
 
 ## Licença do conteúdo
 

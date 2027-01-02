@@ -1,18 +1,28 @@
 <?php
-/**
- * Database connection.
- * Do not put real passwords here: they go in .env (SP_DB_HOST, SP_DB_PORT, SP_DB_NAME, SP_DB_USER, SP_DB_PASS; see .env.example)
- * or in environment variables with the same names. An older config/database.local.php still works and wins.
- */
-require_once dirname(__DIR__) . '/includes/env.php';
-$defaults = [
-    'host'    => env('SP_DB_HOST', '127.0.0.1'),
-    'port'    => (int) env('SP_DB_PORT', '3306'),
-    'name'    => env('SP_DB_NAME', 'sp_elearning'),
-    'user'    => env('SP_DB_USER', 'root'),          // XAMPP default
-    'pass'    => env('SP_DB_PASS', ''),
-    'charset' => 'utf8mb4',
-];
 
-$local = __DIR__ . '/database.local.php';
-return is_file($local) ? array_merge($defaults, require $local) : $defaults;
+return [
+    'default' => 'mysql',
+
+    'connections' => [
+        // MySQL 8 or MariaDB 10.6+
+        'mysql' => [
+            'driver' => 'mysql',
+            'host' => env('SP_DB_HOST') ?: '127.0.0.1',
+            'port' => env('SP_DB_PORT') ?: '3306',
+            'database' => env('SP_DB_NAME') ?: 'sp_elearning',
+            'username' => env('SP_DB_USER') ?: 'root',
+            'password' => (string) env('SP_DB_PASS'),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'strict' => true,
+            'engine' => 'InnoDB',
+            // The same clock as PHP, for the dates MySQL fills in by itself.
+            'timezone' => (new DateTime('now', new DateTimeZone(env('SP_TIMEZONE') ?: date_default_timezone_get())))->format('P'),
+            'options' => [PDO::ATTR_TIMEOUT => 5],
+        ],
+    ],
+
+    // The table "migrations" records the .sql files and has other columns (App\Support\SqlMigrations).
+    'migrations' => ['table' => 'laravel_migrations', 'update_date_on_publish' => false],
+];

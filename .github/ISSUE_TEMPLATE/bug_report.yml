@@ -44,9 +44,9 @@ body:
     id: version
     attributes:
       label: Versão ou commit · Version or commit
-      description: "`version` em config/app.php · in config/app.php"
+      description: "`version` em config/splearn.php · in config/splearn.php"
   - type: textarea
     id: logs
     attributes:
       label: Mensagens de erro, capturas de ecrã · Error messages, screenshots
-      description: Consola do navegador, registo de erros do PHP. Retira dados pessoais. · Browser console, PHP error log. Remove personal data.
+      description: Consola do navegador, storage/logs/. Retira dados pessoais. · Browser console, storage/logs/. Remove personal data.

@@ -6,6 +6,8 @@
 >
 > O **contrato** (manifesto, eventos, tabelas, licença) não depende do PHP. Uma versão futura em Python lê os mesmos ficheiros e a mesma base de dados (ver o fim deste documento).
 
+> ⚠️ Plugins do not run in the Laravel version yet: they arrive in stage 4, and part of this page (PHP functions, commands, `tools/`) will change then. The code of the plugin system is in `legacy/` ([plano](ROADMAP.md#passagem-para-laravel)).
+
 Contents: [Contract v1](#contract-v1) · [Writing a plugin](#writing-a-plugin) · [Paid modules](#paid-modules) · [Python services](#python-services)
 
 ---
