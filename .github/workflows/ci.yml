@@ -1,8 +1,5 @@
-# Runs on every push to main and every pull request:
-#   1. tools/check.php  → PHP syntax, translations (JSON), plugin manifests
-#   2. database/install.php on MariaDB (twice: migrations must be safe to re-run)
-#   3. tools/smoke.php  → sign-in, roles, CSRF, progress API, plugins, over real HTTP
-#   4. tools/install-test.php → the web installer on an empty copy, and the block while install/ exists
+# Runs on every push to main and every pull request: known vulnerabilities, code style, courses and translations,
+# the tests, and the web installer on an empty copy (public/install/, and the block while it exists).
 name: CI
 
 on:
@@ -24,81 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.2', '8.4', '8.5']
-
-    services:
-      mariadb:
-        image: mariadb:10.11
-        env:
-          MARIADB_ROOT_PASSWORD: root
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="healthcheck.sh --connect --innodb_initialized"
-          --health-interval=5s --health-timeout=5s --health-retries=20
-
-    env:
-      SP_DB_HOST: 127.0.0.1
-      SP_DB_PORT: 3306
-      SP_DB_NAME: sp_elearning
-      SP_DB_USER: root
-      SP_DB_PASS: root
-      SP_ENV: development          # a checkout has install/; only the installer test wants the block
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          extensions: pdo_mysql, intl, sodium, curl, mbstring
-          coverage: none
-
-      - name: Static checks
-        run: php tools/check.php
-
-      - name: Install database (demo accounts)
-        run: |
-          php database/install.php --demo
-          php database/install.php          # second run must change nothing
-
-      - name: Enable the free plugins
-        run: |
-          for id in glossary discussion cohorts messaging ctf exercises; do
-            php tools/plugins.php enable "$id"
-          done
-          php tools/plugins.php list
-
-      - name: Start PHP server
-        run: |
-          php -S 127.0.0.1:8000 -t . > server.log 2>&1 &
-          for i in $(seq 1 20); do curl -fs -o /dev/null http://127.0.0.1:8000/auth/login.php && exit 0; sleep 1; done
-          echo "Server did not start"; cat server.log; exit 1
-
-      - name: Smoke test
-        run: php tools/smoke.php http://127.0.0.1:8000 --glossary --write --plugins=discussion,cohorts,messaging,ctf,exercises
-
-      # A second copy, without any setting, installed through the browser pages.
-      - name: Web installer test
-        run: |
-          mkdir ../fresh && git archive HEAD | tar -x -C ../fresh
-          cd ../fresh
-          env -u SP_ENV -u SP_DB_HOST -u SP_DB_PORT -u SP_DB_NAME -u SP_DB_USER -u SP_DB_PASS php -S 127.0.0.1:8001 -t . > server.log 2>&1 &
-          for i in $(seq 1 20); do curl -s -o /dev/null http://127.0.0.1:8001/install/ && break; sleep 1; done
-          php ../fresh/tools/install-test.php http://127.0.0.1:8001 --db=sp_fresh --user=root --pass=root || { cat ../fresh/server.log; exit 1; }
-
-      - name: Server log
-        if: failure()
-        run: cat server.log
-
-  # The Laravel version (laravel/README.md).
-  laravel:
-    name: Laravel, PHP ${{ matrix.php }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        php: ['8.3', '8.5']
+        php: ['8.3', '8.4', '8.5']
 
     services:
       mariadb:
@@ -111,10 +34,6 @@ jobs:
         options: >-
           --health-cmd="healthcheck.sh --connect --innodb_initialized"
           --health-interval=5s --health-timeout=5s --health-retries=20
-
-    defaults:
-      run:
-        working-directory: laravel
 
     steps:
       - uses: actions/checkout@v7
@@ -134,6 +53,12 @@ jobs:
       - name: Code style
         run: php vendor/bin/pint --test
 
+      - name: PHP syntax of the plugins
+        run: find plugins legacy -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+      - name: Translations, courses, themes and plugin manifests
+        run: php artisan splearn:check
+
       - name: Tests
         run: php artisan test
         env:
@@ -143,9 +68,9 @@ jobs:
       # A copy without any setting, installed through the browser pages.
       - name: Web installer test
         run: |
-          mkdir ../../fresh && git -C .. archive HEAD | tar -x -C ../../fresh
-          cp -r vendor ../../fresh/laravel/vendor
-          cd ../../fresh/laravel
+          mkdir ../fresh && git archive HEAD | tar -x -C ../fresh
+          cp -r vendor ../fresh/vendor
+          cd ../fresh
           (cd public && PHP_CLI_SERVER_WORKERS=2 exec php -S 127.0.0.1:8001 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php > ../server.log 2>&1) &
           for i in $(seq 1 20); do curl -s -o /dev/null http://127.0.0.1:8001/install/ && break; sleep 1; done
           rm -f .env

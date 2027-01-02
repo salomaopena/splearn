@@ -9,9 +9,9 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 
 SPDX-License-Identifier: `AGPL-3.0-or-later`
 
-> **Running a modified version on a server?** Section 13 of the AGPL requires you to offer your users the source code of your version. Set `source_url` in `config/app.php`: the footer then shows a "Source code" link.
+> **Running a modified version on a server?** Section 13 of the AGPL requires you to offer your users the source code of your version. Set `source_url` in `config/splearn.php`: the footer then shows a "Source code" link.
 >
-> **Vais pôr uma versão modificada num servidor?** A secção 13 da AGPL obriga a oferecer aos utilizadores o código-fonte dessa versão. Define `source_url` em `config/app.php` e o rodapé mostra a ligação "Código-fonte".
+> **Vais pôr uma versão modificada num servidor?** A secção 13 da AGPL obriga a oferecer aos utilizadores o código-fonte dessa versão. Define `source_url` em `config/splearn.php` e o rodapé mostra a ligação "Código-fonte".
 
 The <SP/> name and logo are not covered by the code license. You may not use them for a modified version without permission. / O nome e o logótipo <SP/> não estão abrangidos pela licença do código. Não podem ser usados numa versão modificada sem autorização.
 
@@ -23,10 +23,11 @@ The documentation (`*.md`, `docs/`) and the sample courses (`courses/*/course.js
 
 ## Third-party components / Componentes de terceiros
 
-Bootstrap, Bootstrap Icons and Chart.js are copied in `assets/vendor/` with their licences. The others are loaded from their public servers and are not part of this repository.
+Laravel and the other PHP libraries (`composer.json`) are installed in `vendor/`, each with its licence. Bootstrap, Bootstrap Icons and Chart.js are copied in `public/assets/vendor/` with their licences. The others are loaded from their public servers and are not part of this repository.
 
 | Component | License | Source |
 |---|---|---|
+| Laravel 13 | MIT | https://laravel.com |
 | Bootstrap 5.3 | MIT | https://getbootstrap.com |
 | Bootstrap Icons 1.11 | MIT | https://icons.getbootstrap.com |
 | Chart.js 4.4 | MIT | https://www.chartjs.org |

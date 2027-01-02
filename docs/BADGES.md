@@ -2,6 +2,8 @@
 
 > **English summary.** Every certificate can also be downloaded as an **Open Badge 3.0** (1EdTech): a W3C Verifiable Credential 2.0 of type `OpenBadgeCredential`, signed as a VC-JWT with RS256. Students keep it in a digital wallet or upload it to other platforms; anyone can check the signature with the public key at `badge.php?jwks`. The student is identified by a salted SHA-256 hash of the e-mail, never by the e-mail. The private key is created on first use in `storage/badge-key.pem`: back it up, and never publish it.
 
+> ⚠️ Ainda não está na versão em Laravel: chega na etapa 3. O código está em `legacy/` ([plano](ROADMAP.md#passagem-para-laravel)).
+
 ## O que o aluno vê
 
 Na página do certificado, o dono vê o botão **Open Badge**, que descarrega um ficheiro `open-badge-XXXX-XXXX-XXXX.jwt`. Esse ficheiro:
@@ -30,7 +32,7 @@ Um certificado revogado deixa de dar badge (`410 Gone`). Todos os endereços ace
 - **Conquista:** `achievementType: "Certificate"`, com o nome e a descrição do curso, e critério "ver todas as aulas (e cumprir a nota mínima, quando existe)".
 - **Aluno:** `IdentityObject` com `identityHash = "sha256$" + sha256(e-mail + sal)`. O sal é fixo por certificado, para o mesmo badge sair sempre igual.
 - **Assinatura:** JWT com `alg: RS256` (chave RSA de 3072 bits). O cabeçalho leva a chave pública (`jwk`) e o `kid` aponta para `badge.php?jwks#<impressão digital RFC 7638>`. O payload é a própria credencial, mais `iss` (o emissor), `jti` (o endereço do certificado) e `nbf` (a data de emissão).
-- **Código:** `includes/badges.php` e `badge.php`.
+- **Código:** `legacy/includes/badges.php` e `legacy/badge.php`.
 
 ## Em produção
 
