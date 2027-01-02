@@ -4,13 +4,17 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\GradebookController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgressController;
+use App\Http\Controllers\QuizController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,8 +41,24 @@ Route::middleware('member')->group(function () {
     Route::post('courses/{course}/enrollment', [EnrollmentController::class, 'store'])->name('enrollment.store');
     Route::delete('courses/{course}/enrollment', [EnrollmentController::class, 'destroy'])->name('enrollment.destroy');
 
-    Route::get('courses/{course}/lessons/{lesson?}', [LessonController::class, 'show'])->name('lessons.show');
+    Route::middleware('follows')->group(function () {
+        Route::get('courses/{course}/lessons/{lesson?}', [LessonController::class, 'show'])->name('lessons.show');
+
+        Route::get('courses/{course}/quizzes', [QuizController::class, 'index'])->name('quizzes.index');
+        Route::get('courses/{course}/quizzes/{quiz}', [QuizController::class, 'show'])->name('quizzes.show');
+        Route::post('courses/{course}/quizzes/{quiz}', [QuizController::class, 'submit'])->name('quizzes.submit');
+        Route::get('courses/{course}/quizzes/{quiz}/attempts/{attempt}', [QuizController::class, 'result'])->whereNumber('attempt')->name('quizzes.result');
+    });
     Route::post('api/progress', ProgressController::class)->name('progress');
+
+    Route::get('courses/{course}/grades', GradebookController::class)->middleware('can:grades.manage')->name('grades.index');
+    Route::middleware('can:reports.view')->group(function () {
+        Route::get('courses/{course}/reports/{section?}', [ReportController::class, 'show'])->whereIn('section', ReportController::SECTIONS)->name('reports.show');
+        Route::post('courses/{course}/reports/reminders/{student}', [ReportController::class, 'remind'])->whereNumber('student')->name('reports.remind');
+    });
+
+    Route::get('certificates', [CertificateController::class, 'index'])->name('certificates.index');
+    Route::post('courses/{course}/certificate', [CertificateController::class, 'store'])->name('certificates.store');
 
     Route::get('search', SearchController::class)->name('search');
     Route::view('device', 'device')->name('device');
@@ -55,6 +75,10 @@ Route::middleware('member')->group(function () {
     Route::delete('profile/photo', [ProfileController::class, 'deletePhoto'])->name('profile.photo.destroy');
     Route::get('profile/data', [ProfileController::class, 'data'])->name('profile.data');
 });
+
+// Public: the address printed on each certificate. certificate.php?c=… is the one printed before Laravel.
+Route::get('certificate/{code?}', [CertificateController::class, 'show'])->name('certificate.show');
+Route::get('certificate.php', [CertificateController::class, 'show']);
 
 // Only while the folder public/install/ exists.
 Route::get('install', [InstallController::class, 'show'])->name('install');

@@ -1,8 +1,8 @@
 # Cursos · Courses
 
-> **English summary.** Each course is a folder `courses/<slug>/` with a `course.json` file (schema: `courses/course.schema.json`) and its own `media/` folder for captions and images. Teachers and admins create and edit courses in the interface (the "Edit course" tab, `pages/course-edit.php`) or with `php tools/courses.php new <slug>`; the editor validates the course before saving, keeps the previous version in `storage/course-history/` and never changes lesson ids. Students who complete every lesson get a certificate with a public verification page (`certificate.php?c=CODE`); turn it off with `"certificate": false`. Drafts are visible only to teachers and admins. Students must enroll in a course to follow it; each course sets `"enrollment"` to `open` (one click), `approval` (a teacher approves) or `closed` (teachers enroll students in Participants). Students' progress is stored in MySQL under the course slug and lesson ids, so never rename them once published. Course content is open: CC BY-SA 4.0 unless the course says otherwise.
+> **English summary.** Each course is a folder `courses/<slug>/` with a `course.json` file (schema: `courses/course.schema.json`) and its own `media/` folder for captions and images. Teachers and admins create and edit courses in the interface (the "Edit course" tab, `pages/course-edit.php`) or with `php tools/courses.php new <slug>`; the editor validates the course before saving, keeps the previous version in `storage/course-history/` and never changes lesson ids. Students who complete every lesson get a certificate with a public verification page (`/certificate/CODE`); turn it off with `"certificate": false`. Drafts are visible only to teachers and admins. Students must enroll in a course to follow it; each course sets `"enrollment"` to `open` (one click), `approval` (a teacher approves) or `closed` (teachers enroll students in Participants). Students' progress is stored in MySQL under the course slug and lesson ids, so never rename them once published. Course content is open: CC BY-SA 4.0 unless the course says otherwise.
 
-> ⚠️ O editor de cursos, o envio de vídeos, os certificados, as avaliações, os Participantes e o comando `tools/courses.php` ainda não estão na versão em Laravel: por agora, um curso cria-se copiando uma pasta de `courses/` ([plano](ROADMAP.md#passagem-para-laravel)).
+> ⚠️ O editor de cursos, o envio de vídeos, os Participantes (e com eles revogar um certificado) e o comando `tools/courses.php` ainda não estão na versão em Laravel: por agora, um curso cria-se copiando uma pasta de `courses/` ([plano](ROADMAP.md#passagem-para-laravel)).
 
 Cada curso é **uma pasta** com um ficheiro `course.json`. Não é preciso mexer em PHP nem na base de dados para criar um curso.
 
@@ -169,7 +169,7 @@ Cada curso escolhe como os alunos entram, no campo `"enrollment"` do `course.jso
 
 Quem conclui **todas as aulas** de um curso vê, na página do curso, o botão «Obter certificado».
 
-- O certificado tem um **código** (por exemplo `7KQ4-M2XA-9RTP`) e uma página pública, `certificate.php?c=CÓDIGO`, que qualquer pessoa abre sem conta: uma escola, um empregador. A página diz se o certificado é válido.
+- O certificado tem um **código** (por exemplo `7KQ4-M2XA-9RTP`) e uma página pública, `/certificate/CÓDIGO`, que qualquer pessoa abre sem conta: uma escola, um empregador. A página diz se o certificado é válido. Os endereços antigos (`certificate.php?c=CÓDIGO`) continuam a funcionar.
 - «Imprimir ou guardar PDF» dá uma página A4 deitada, pronta a imprimir.
 - O nome do aluno, o título do curso e a carga horária ficam **copiados** no momento da emissão: mudar o curso depois não altera certificados já emitidos.
 - O aluno encontra os seus em **Certificados** (menu lateral). O formador vê quem tem certificado em **Participantes** e pode **revogá-lo** (a página pública passa a dizer «revogado») ou repô-lo.

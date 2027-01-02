@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Courses\Course;
 use App\Courses\CourseRepository;
 use App\Courses\Enrolments;
+use App\Courses\Grades;
 use App\Models\User;
 use App\Support\Theme;
 use App\View\LayoutComposer;
@@ -19,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(CourseRepository::class);
         $this->app->scoped(Enrolments::class);
+        $this->app->scoped(Grades::class);
     }
 
     public function boot(): void

@@ -48,7 +48,7 @@ Estão por ordem de impacto e de viabilidade. O ★ marca as funcionalidades que
 - ~~Perguntas e respostas associadas a um minuto da aula, partilhadas com a turma; o formador marca a melhor resposta~~ ✅ (plugin `discussion`).
 
 ### 6. Certificados verificáveis
-- ~~Certificados com código e página pública de verificação~~ ✅ (v0.7) · ~~código QR~~ ✅ (v0.10) · ~~assinatura no formato Open Badges 3.0~~ ✅ (v0.11, `badge.php`).
+- ~~Certificados com código e página pública de verificação~~ ✅ (v0.7) · ~~código QR~~ ✅ (v0.10) · ~~assinatura no formato Open Badges 3.0~~ ✅ (v0.11).
 - Não precisa de blockchain.
 
 ### 7. Acessibilidade e línguas
@@ -96,7 +96,7 @@ Estão por ordem de impacto e de viabilidade. O ★ marca as funcionalidades que
 | Avaliações por módulo com correção automática (4 tipos de pergunta), pauta, nota mínima para o certificado | ✅ |
 | Notificações na plataforma e por e-mail (inscrições, certificados, lembretes) | ✅ |
 | Alertas de alunos em risco, com o motivo de cada alerta e lembrete com um clique | ✅ |
-| Código QR nos certificados (gerado no servidor, sem bibliotecas) | ✅ |
+| Código QR nos certificados (gerado no servidor) | ✅ |
 | Pesquisa em cursos, aulas, avaliações e notas pessoais | ✅ |
 | Importar participantes de CSV; duplicar um curso | ✅ |
 | Instalador web (`install/`, com bloqueio até ser apagado) e segredos no `.env` | ✅ |
@@ -144,11 +144,11 @@ Regras simples:
 
 ## Passagem para Laravel
 
-Decidida a 2027-01-02. Desde o mesmo dia, a versão em Laravel está na pasta principal do projeto e a anterior, em PHP simples, foi apagada à medida que foi substituída. O que falta passar está em [`legacy/`](../legacy/README.md), só para consulta. Enquanto as etapas 3 e 4 não acabarem, a plataforma não serve para alunos reais. Base de dados, cursos, textos, temas e licenças são os mesmos.
+Decidida a 2027-01-02. Desde o mesmo dia, a versão em Laravel está na pasta principal do projeto e a anterior, em PHP simples, foi apagada à medida que foi substituída. O que falta passar está em [`legacy/`](../legacy/README.md), só para consulta. Enquanto a etapa 4 não acabar, a plataforma não serve para alunos reais. Base de dados, cursos, textos, temas e licenças são os mesmos.
 
 1. **Base** ✅: instalador, entrada, registo, recuperação da palavra-passe, permissões, menu, catálogo, inscrição e página do curso.
 2. **Aulas** ✅: leitor de vídeo, progresso, notas pessoais, modo offline, pesquisa, perfil e notificações.
-3. **Avaliação:** avaliações, pauta, certificados e relatórios.
+3. **Avaliação** ✅: avaliações, pauta, certificados (com QR e Open Badges) e relatórios, com alunos em risco.
 4. **Gestão e plugins:** editor de cursos, participantes, administração, plugins livres, módulos pagos e ligação ao SP.edu. No fim, o pacote pronto a instalar.
 
 ## Sustentabilidade

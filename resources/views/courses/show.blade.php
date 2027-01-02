@@ -1,13 +1,16 @@
 {{-- Who follows the course sees where they are and what comes next; anybody else sees what it is about and how to enrol. --}}
 @extends('layouts.app', ['title' => __('tab.overview')])
-@if ($status === 'active' && ! $staff)
 @section('actions')
+@can('reports.view')
+<a class="btn btn-sm btn-ghost" href="{{ route('reports.show', $course->slug) }}"><i class="bi bi-graph-up me-1" aria-hidden="true"></i>{{ __('tab.reports') }}</a>
+@endcan
+@if ($status === 'active' && ! $staff)
 <form method="post" action="{{ route('enrollment.destroy', $course->slug) }}" data-confirm="{{ __('enroll.confirm_leave') }}">
   @csrf @method('delete')
   <button class="btn btn-sm btn-ghost" type="submit"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>{{ __('enroll.leave') }}</button>
 </form>
-@endsection
 @endif
+@endsection
 @php($total = count($course->lessonIds()))
 @section('content')
 @if ($access)
@@ -36,6 +39,21 @@
         @endif
       </div>
     </section>
+
+    @if ($pending)
+    <section class="panel mb-3" aria-labelledby="next-h">
+      <div class="panel__head"><h2 class="panel__title" id="next-h">{{ __('course.upcoming') }}</h2><a href="{{ route('quizzes.index', $course->slug) }}">{{ __('quiz.all') }}</a></div>
+      <ul class="next-list">
+        @foreach ($pending as $quiz)
+        <li>
+          <span class="next-list__icon" aria-hidden="true"><i class="bi bi-patch-question"></i></span>
+          <div class="next-list__body"><a href="{{ route('quizzes.show', [$course->slug, $quiz->id]) }}">{{ $quiz->title() }}</a><small>{{ __('lesson.module_n', ['n' => $quiz->module]) }} · {{ __('quiz.questions_n', ['n' => count($quiz->questions)]) }}</small></div>
+          @if ($r = $results[$quiz->id] ?? null)<span class="tag tag--warn">{{ __('quiz.status_failed', ['score' => fmt_number($r['best'])]) }}</span>@else<span class="tag">{{ __('quiz.status_new') }}</span>@endif
+        </li>
+        @endforeach
+      </ul>
+    </section>
+    @endif
 
     <section class="panel">
       <div class="panel__head">
@@ -71,6 +89,25 @@
         <div class="text-body-secondary">{{ __('progress.lessons', ['done' => count($done), 'total' => $total]) }}</div>
       </div>
     </section>
+    @if ($certificateBox)
+    <section @class(['panel', 'panel__body', 'mb-3', 'cert-box', 'cert-box--ready' => ! $certificate && ! $blocker])>
+      <div class="cert-box__head"><i class="bi {{ $certificate?->revoked_at ? 'bi-x-octagon' : 'bi-award' }}" aria-hidden="true"></i><h2 class="panel__title">{{ __('cert.box_title') }}</h2></div>
+      @if ($certificate?->revoked_at)
+      <p>{{ __('cert.box_revoked') }}</p>
+      @elseif ($certificate)
+      <p>{{ __('cert.box_have', ['date' => fmt_date($certificate->issued_at)]) }}</p>
+      <a class="btn btn-sm btn-ghost" href="{{ route('certificate.show', ['code' => $certificate->formattedCode()]) }}"><i class="bi bi-eye me-1" aria-hidden="true"></i>{{ __('cert.open') }}</a>
+      @elseif (! $blocker)
+      <p>{{ __('cert.box_ready') }}</p>
+      <form method="post" action="{{ route('certificates.store', $course->slug) }}">@csrf <button class="btn btn-grad"><i class="bi bi-award me-1" aria-hidden="true"></i>{{ __('cert.get') }}</button></form>
+      @elseif ($blocker === 'cert.err_grade')
+      <p>{{ __('cert.box_grade', ['min' => fmt_number($course->certificateGrade()), 'grade' => fmt_number($grade)]) }}</p>
+      <a class="btn btn-sm btn-ghost" href="{{ route('quizzes.index', $course->slug) }}"><i class="bi bi-patch-question me-1" aria-hidden="true"></i>{{ __('tab.quizzes') }}</a>
+      @else
+      <p>{{ __('cert.box_todo', ['left' => $total - count($done)]) }}</p>
+      @endif
+    </section>
+    @endif
     <section class="panel panel__body">
       <h2 class="panel__title mb-2">{{ __('course.about') }}</h2>
       <ul class="facts mb-3">

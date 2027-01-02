@@ -2,7 +2,7 @@
 
 Light e-learning platform by &lt;SP/&gt;, in Laravel 13 and Bootstrap 5.3, made for phones and slow internet: lessons that work offline, a data saver, light and dark themes, and an interface in Portuguese and English. Visual identity from [salomaopena.github.io](https://salomaopena.github.io/), font Rajdhani.
 
-> **Do not use it with real students yet.** SP.learn is moving from plain PHP to Laravel ([plan](docs/ROADMAP.md#passagem-para-laravel)). Quizzes, certificates, reports, course editing, administration, plugins and payments are not in this version yet. In particular, a paid course would let anybody enrol, because the rule is in the `payments` plugin. Their old code waits in [`legacy/`](legacy/README.md). The last complete plain PHP version is commit [`ef74fba`](https://github.com/salomaopena/splearn/tree/ef74fba).
+> **Do not use it with real students yet.** SP.learn is moving from plain PHP to Laravel ([plan](docs/ROADMAP.md#passagem-para-laravel)). Course editing, participants (including revoking a certificate), administration, plugins and payments are not in this version yet. In particular, a paid course would let anybody enrol, because the rule is in the `payments` plugin. Their old code waits in [`legacy/`](legacy/README.md). The last complete plain PHP version is commit [`ef74fba`](https://github.com/salomaopena/splearn/tree/ef74fba).
 
 ## What works
 
@@ -75,7 +75,7 @@ Copyright © 2026 Salomão Pena and contributors. The code is licensed under the
 
 ## Em português
 
-O **SP.learn** é uma plataforma de EaD leve, da marca &lt;SP/&gt;, em Laravel 13, pensada primeiro para o telemóvel e para internet fraca. Está a passar de PHP simples para Laravel e **ainda não serve para alunos reais**: faltam avaliações, certificados, relatórios, editor de cursos, administração, plugins e pagamentos ([plano](docs/ROADMAP.md#passagem-para-laravel)).
+O **SP.learn** é uma plataforma de EaD leve, da marca &lt;SP/&gt;, em Laravel 13, pensada primeiro para o telemóvel e para internet fraca. Está a passar de PHP simples para Laravel e **ainda não serve para alunos reais**: faltam o editor de cursos, os participantes, a administração, os plugins e os pagamentos ([plano](docs/ROADMAP.md#passagem-para-laravel)).
 
 - **Instalar:** copia os ficheiros (a partir do Git, corre também `composer install`) e abre logo o site. A página `install/` pede a base de dados, a escola e o primeiro administrador. No fim, apaga a pasta `public/install/`: **o site fica bloqueado enquanto ela existir**. Num computador de testes, põe `SP_ENV=development` no `.env`.
 - **Endereço do site:** aponta-o para a pasta `public/`. Onde isso não é possível, e no XAMPP, o `.htaccess` trata disso.

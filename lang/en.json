@@ -713,7 +713,7 @@
   "risk.reminded": "Reminder sent to :name.",
   "risk.already_reminded": "This student already got a reminder today.",
   "risk.write": "Write e-mail",
-  "risk.rules": "Rules: 7+ days without activity (14+ weighs more), enrolled 7+ days without starting, progress 25 points below what the course dates expect, a failed quiz with no attempts left, grade below the certificate minimum. They live in includes/risk.php.",
+  "risk.rules": "Rules: 7+ days without activity (14+ weighs more), enrolled 7+ days without starting, progress 25 points below what the course dates expect, a failed quiz with no attempts left, grade below the certificate minimum. They live in app/Courses/DropoutRisk.php.",
   "notif.reminder": ":teacher reminds you of the course “:course”. Pick up where you left off!",
   "cert.qr_label": "QR code: opens the verification page of this certificate",
   "search.title": "Search",

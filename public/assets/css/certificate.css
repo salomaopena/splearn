@@ -1,4 +1,4 @@
-/* Public certificate page (certificate.php). The certificate itself is always "paper": light, whatever the
+/* Public certificate page (/certificate/CODE). The certificate itself is always "paper": light, whatever the
    site scheme, so it prints the same. Printing gives one A4 landscape page without the bars around it. */
 
 .cert-page { min-height: 100vh; display: flex; flex-direction: column; }
@@ -89,7 +89,7 @@
 @page { size: A4 landscape; margin: 0; }
 @media print {
   html, body { background: #fff !important; }
-  .cert-bar, .cert-status, .cert-summary, .skip-link { display: none !important; }
+  .cert-bar, .flash, .cert-summary, .skip-link { display: none !important; }
   .cert-main { padding: 0; max-width: none; overflow: visible; }
   .cert { width: 297mm; height: 210mm; max-width: none; min-width: 0; aspect-ratio: auto; border-radius: 0; box-shadow: none;
           -webkit-print-color-adjust: exact; print-color-adjust: exact; }

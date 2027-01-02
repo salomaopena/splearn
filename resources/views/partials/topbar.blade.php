@@ -46,6 +46,7 @@
           </li>
           <li><hr class="dropdown-divider"></li>
           <li><a class="dropdown-item" href="{{ route('profile.show') }}"><i class="bi bi-person me-2" aria-hidden="true"></i>{{ __('user.profile') }}</a></li>
+          <li><a class="dropdown-item" href="{{ route('certificates.index') }}"><i class="bi bi-award me-2" aria-hidden="true"></i>{{ __('drawer.certificates') }}</a></li>
           <li><a class="dropdown-item" href="{{ route('notifications.index') }}"><i class="bi bi-bell me-2" aria-hidden="true"></i>{{ __('notif.title') }}</a></li>
           <li><hr class="dropdown-divider"></li>
           <li>

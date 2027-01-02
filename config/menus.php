@@ -10,11 +10,15 @@
 return [
     'drawer' => [
         ['id' => 'catalog', 'label' => 'drawer.catalog', 'icon' => 'bi-collection-play', 'route' => 'courses.index'],
+        ['id' => 'certificates', 'label' => 'drawer.certificates', 'icon' => 'bi-award', 'route' => 'certificates.index'],
         ['id' => 'device', 'label' => 'drawer.device', 'icon' => 'bi-phone', 'route' => 'device'],
     ],
 
     'tabs' => [
         ['id' => 'overview', 'label' => 'tab.overview', 'icon' => 'bi-house-door', 'route' => 'courses.show', 'course' => true, 'fixed' => true],
         ['id' => 'lessons', 'label' => 'tab.lessons', 'icon' => 'bi-play-btn', 'route' => 'lessons.show', 'course' => true, 'fixed' => true],
+        ['id' => 'quizzes', 'label' => 'tab.quizzes', 'icon' => 'bi-patch-question', 'route' => 'quizzes.index', 'course' => true, 'fixed' => true],
+        ['id' => 'grades', 'label' => 'tab.grades', 'icon' => 'bi-journal-check', 'route' => 'grades.index', 'perm' => 'grades.manage', 'course' => true, 'fixed' => true],
+        ['id' => 'reports', 'label' => 'tab.reports', 'icon' => 'bi-graph-up', 'route' => 'reports.show', 'perm' => 'reports.view', 'course' => true, 'fixed' => true],
     ],
 ];

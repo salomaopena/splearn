@@ -17,6 +17,8 @@ return [
         'themes' => base_path('themes'),
     ],
 
+    'badge_key' => storage_path('badge-key.pem'),       // signs the Open Badges (docs/BADGES.md): back it up
+
     'installed' => env('SP_INSTALLED') ?: null,         // date, written by the installer
     'db_configured' => (bool) env('SP_DB_NAME'),
 
@@ -27,6 +29,7 @@ return [
     'default_course' => 'programacao-web',
     'default_theme' => 'sp-cyber',
 
+    'main_language' => 'pt',                            // of what is written for everybody, such as the Open Badges
     'languages' => ['pt' => 'PT', 'en' => 'EN'],        // a file lang/<code>.json must exist for each one
 
     'allow_registration' => true,                       // false: only an admin creates accounts

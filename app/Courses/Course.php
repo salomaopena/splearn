@@ -70,6 +70,43 @@ final class Course
         return $file && is_file($file) && str_starts_with($file, $root.DIRECTORY_SEPARATOR) ? $file : null;
     }
 
+    /** @return list<Quiz> in the order of the modules */
+    public function quizzes(): array
+    {
+        $quizzes = [];
+        foreach ($this->data['modules'] as $m => $module) {
+            if (isset($module['quiz'])) {
+                $quizzes[] = new Quiz($module['quiz'], $m + 1, $module['title']);
+            }
+        }
+
+        return $quizzes;
+    }
+
+    public function quiz(string $id): ?Quiz
+    {
+        foreach ($this->quizzes() as $quiz) {
+            if ($quiz->id === $id) {
+                return $quiz;
+            }
+        }
+
+        return null;
+    }
+
+    public function hasCertificate(): bool
+    {
+        return ($this->data['certificate'] ?? true) !== false;
+    }
+
+    /** Course grade needed for the certificate, or null when there is no minimum. */
+    public function certificateGrade(): ?float
+    {
+        $minimum = (float) ($this->data['certificate_grade'] ?? 0);
+
+        return $minimum > 0 && $this->quizzes() ? $minimum : null;
+    }
+
     /** How students join: open, approval or closed. */
     public function enrollmentMode(): string
     {

@@ -19,11 +19,6 @@ class LessonController extends Controller
     public function show(Request $request, Course $course, ?string $lesson = null): View|RedirectResponse
     {
         $user = $request->user();
-        $request->session()->put('course', $course->slug);
-        if (! $this->enrolments->hasAccess($user, $course)) {
-            return to_route('courses.show', $course->slug);      // it has the button to enrol
-        }
-
         $done = $this->enrolments->lessonsDone($user, $course);
         if ($lesson === null) {
             return to_route('lessons.show', [$course->slug, $course->nextLesson($done)]);

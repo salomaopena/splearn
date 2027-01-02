@@ -40,8 +40,8 @@ class Progress
         }
     }
 
-    /** The day's activity, used by the reports. Opening a lesson counts, even with 0 seconds. */
-    private function addActivity(User $user, Course $course, int $seconds, int $completed): void
+    /** The day's activity, used by the reports. Opening a lesson or answering a quiz counts, even with 0 seconds. */
+    public function addActivity(User $user, Course $course, int $seconds = 0, int $completed = 0): void
     {
         DB::statement('INSERT INTO activity_daily (user_id, course_slug, day, seconds, completed) VALUES (?, ?, CURDATE(), ?, ?)
             ON DUPLICATE KEY UPDATE seconds = seconds + VALUES(seconds), completed = completed + VALUES(completed)',

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
-/** Courses, modules, lessons and the user's own notes. Capitals and accents do not count. */
+/** Courses, modules, lessons, quizzes and the user's own notes. Capitals and accents do not count. */
 class SearchController extends Controller
 {
     private const MIN = 2;
@@ -31,7 +31,7 @@ class SearchController extends Controller
     /** @return list<array{group: string, icon: string, title: string, text: string, url: string}> */
     private function inCourses(User $user, string $wanted): array
     {
-        $found = [[], []];
+        $found = [[], [], []];
         $hit = fn (?string ...$texts) => (bool) array_filter($texts, fn ($t) => str_contains(normalize_text((string) $t), $wanted));
         foreach ($this->courses->visibleTo($user) as $course) {
             if ($hit($course->title(), $course->lead(), implode(' ', $course->tags()), $course->instructor())) {
@@ -48,6 +48,11 @@ class SearchController extends Controller
                 }
                 if ($hit($lesson->title())) {
                     $found[1][] = ['group' => 'search.g_lessons', 'icon' => 'bi-play-btn', 'title' => $lesson->title(), 'text' => $lesson->moduleTitle().' · '.$course->title(), 'url' => $url];
+                }
+            }
+            foreach ($course->quizzes() as $quiz) {
+                if ($hit($quiz->title())) {
+                    $found[2][] = ['group' => 'search.g_quizzes', 'icon' => 'bi-patch-question', 'title' => $quiz->title(), 'text' => $quiz->moduleTitle().' · '.$course->title(), 'url' => route('quizzes.show', [$course->slug, $quiz->id])];
                 }
             }
         }

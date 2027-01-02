@@ -42,7 +42,7 @@ const isStatic = (url) =>
   url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
 
 // Pages that must never be stored: downloads, sign-in, admin actions.
-const PRIVATE = ['api/', 'login', 'register', 'forgot-password', 'reset-password', 'install', 'profile/data'];
+const PRIVATE = ['api/', 'badges/', 'login', 'register', 'forgot-password', 'reset-password', 'install', 'profile/data'];
 const isPrivatePage = (url) =>
   url.searchParams.has('export') || PRIVATE.some((p) => url.pathname.startsWith(BASE + p));
 
