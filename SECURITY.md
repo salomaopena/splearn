@@ -11,7 +11,7 @@ Usa a comunicação privada do repositório: separador **Security → Report a v
 Inclui, se puderes:
 - o que é a falha e o que permite fazer (ler dados de outro aluno, entrar sem palavra-passe, …);
 - os passos para a reproduzir, com o pedido HTTP ou o código mínimo;
-- a versão (`version` em `config/app.php`) ou o *commit*;
+- a versão (`version` em `config/splearn.php`) ou o *commit*;
 - se a encontraste num servidor real, qual (só para o podermos avisar).
 
 ## O que podes esperar
@@ -32,23 +32,23 @@ Enquanto o projeto estiver em `0.x`, só a **versão mais recente** recebe corre
 
 ## Âmbito
 
-**Dentro do âmbito**: o código deste repositório (núcleo, `api/`, `auth/`, plugins de `plugins/`). Por exemplo:
+**Dentro do âmbito**: o código deste repositório (núcleo e plugins de `plugins/`). Por exemplo:
 - acesso a páginas ou dados sem a permissão certa;
 - XSS, injeção de SQL, CSRF, redirecionamento aberto;
 - falhas na sessão, no início de sessão, na recuperação de palavra-passe ou nos limites de tentativas;
-- ficheiros internos (`config/`, `storage/`, `plugins/*/` exceto `assets/`) servidos pela web;
+- ficheiros internos (tudo o que está fora de `public/`, como `.env` e `storage/`) servidos pela web;
 - uma licença falsa ou alterada aceite como válida (ver abaixo).
 
 **Fora do âmbito**:
-- instalações mal configuradas: contas `--demo` num servidor público, Apache sem `AllowOverride`, MySQL sem palavra-passe;
-- bibliotecas de terceiros (Bootstrap, Chart.js): comunica-as aos respetivos projetos;
+- instalações mal configuradas: contas de demonstração num servidor público, site que não aponta para `public/` e Apache sem `AllowOverride`, MySQL sem palavra-passe;
+- bibliotecas de terceiros (Laravel, Bootstrap, Chart.js): comunica-as aos respetivos projetos;
 - ataques que exigem acesso de administrador ao servidor;
 - negação de serviço por volume de pedidos;
 - **remover a verificação de licença do código.** O núcleo é AGPL e qualquer pessoa pode alterá-lo; isso não é uma falha. Mas aceitar um ficheiro de licença **forjado** sem alterar o código é uma falha, e queremos saber.
 
 ## Testar com responsabilidade
 
-Testa numa instalação tua (`php database/install.php --demo`), nunca no servidor de uma escola sem autorização escrita. Não acedas, alteres nem apagues dados de outras pessoas. Se, sem querer, vires dados pessoais, para, não os guardes e diz-nos. Quem segue estas regras de boa-fé não será alvo de queixa por parte do projeto.
+Testa numa instalação tua (`php artisan splearn:demo`), nunca no servidor de uma escola sem autorização escrita. Não acedas, alteres nem apagues dados de outras pessoas. Se, sem querer, vires dados pessoais, para, não os guardes e diz-nos. Quem segue estas regras de boa-fé não será alvo de queixa por parte do projeto.
 
 ---
 
@@ -62,7 +62,7 @@ Testa numa instalação tua (`php database/install.php --demo`), nunca no servid
 Use the repository's private reporting: **Security → Report a vulnerability**. Only the maintainers see it. Include, if you can:
 - what the problem lets someone do;
 - steps to reproduce it, with the HTTP request or minimal code;
-- the version (`version` in `config/app.php`) or commit;
+- the version (`version` in `config/splearn.php`) or commit;
 - if you found it on a live server, which one (so we can warn them).
 
 ## What to expect
@@ -81,15 +81,15 @@ While the project is at `0.x`, only the **latest release** gets security fixes.
 
 ## Scope
 
-**In scope**: the code in this repository (core, `api/`, `auth/`, plugins in `plugins/`), for example:
+**In scope**: the code in this repository (core and plugins in `plugins/`), for example:
 - missing permission checks;
 - XSS, SQL injection, CSRF, open redirects;
 - flaws in sessions, sign-in, password reset or rate limits;
-- internal files (`config/`, `storage/`, `plugins/*/` except `assets/`) served over the web;
+- internal files (anything outside `public/`, such as `.env` and `storage/`) served over the web;
 - a forged or modified licence file accepted as valid.
 
 **Out of scope**:
-- misconfigured installations (`--demo` accounts on a public server, Apache without `AllowOverride`, MySQL without a password);
+- misconfigured installations (demo accounts on a public server, a site not pointed at `public/` with Apache without `AllowOverride`, MySQL without a password);
 - third-party libraries: report those to their projects;
 - attacks that need administrator access to the server;
 - volume-based denial of service;
@@ -97,4 +97,4 @@ While the project is at `0.x`, only the **latest release** gets security fixes.
 
 ## Testing responsibly
 
-Test on your own installation (`php database/install.php --demo`), never on a school's server without written permission. Do not access, change or delete other people's data. If you come across personal data, stop, do not keep it, and tell us. We will not pursue anyone who follows these rules in good faith.
+Test on your own installation (`php artisan splearn:demo`), never on a school's server without written permission. Do not access, change or delete other people's data. If you come across personal data, stop, do not keep it, and tell us. We will not pursue anyone who follows these rules in good faith.

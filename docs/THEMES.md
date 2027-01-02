@@ -1,13 +1,15 @@
 # Themes
 
-> **Resumo em português.** Um tema é uma pasta `themes/<id>/` com um `theme.json` e CSS que muda as variáveis de cor e de letra de `assets/css/app.css`. Pode trazer o seu tipo de letra, o seu logótipo e o seu favicon. O administrador escolhe o tema em **Administração → Aparência**, e cada pessoa continua a poder alternar entre claro e escuro. Os temas pagos (`"edition": "pro"`) só ficam disponíveis com uma licença que inclua a sua `feature`, tal como os plugins pagos. Se a licença acabar, o site volta ao tema predefinido sem perder nada.
+> **Resumo em português.** Um tema é uma pasta `themes/<id>/` com um `theme.json` e CSS que muda as variáveis de cor e de letra de `public/assets/css/app.css`. Pode trazer o seu tipo de letra, o seu logótipo e o seu favicon. O administrador escolhe o tema em **Administração → Aparência**, e cada pessoa continua a poder alternar entre claro e escuro. Os temas pagos (`"edition": "pro"`) só ficam disponíveis com uma licença que inclua a sua `feature`, tal como os plugins pagos. Se a licença acabar, o site volta ao tema predefinido sem perder nada.
+
+> ⚠️ The page **Admin → Appearance** and the paid themes arrive in stage 4 of the move to Laravel. Until then the theme is `default_theme` in `config/splearn.php` ([plano](ROADMAP.md#passagem-para-laravel)).
 
 Contents: [How themes work](#how-themes-work) · [Manifest](#manifest) · [Design tokens](#design-tokens) · [Writing a theme](#writing-a-theme) · [Paid themes](#paid-themes)
 
 ## How themes work
 
 - One theme is active for the whole site. Administrators choose it in **Admin → Appearance**; the choice is stored in the `settings` table.
-- `config/app.php` → `default_theme` is used before any choice, and whenever the chosen theme cannot be used: missing, invalid, incompatible or without a licence. It must be a free theme.
+- `config/splearn.php` → `default_theme` is used before any choice, and whenever the chosen theme cannot be used: missing, invalid, incompatible or without a licence. It must be a free theme.
 - Every theme supports **both colour schemes**. Visitors switch light/dark themselves. The order is: their saved choice, then their system setting, then the theme's `default_scheme`.
 - A theme only changes how things look. Layout, menus and accessibility stay in the core, so every theme keeps working on phones.
 
@@ -88,7 +90,7 @@ Any other CSS is allowed, but keep it small: themes that restyle components brea
 
 1. Copy `themes/savana` to `themes/my-theme` and change `id` and `name`.
 2. Change the colours in `theme.css` and the `swatches` in `theme.json`.
-3. Run `php tools/check.php`.
+3. Run `php artisan splearn:check`.
 4. Choose it in **Admin → Appearance**. Test both schemes, on a phone and on a wide screen.
 
 ## Paid themes
