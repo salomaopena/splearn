@@ -107,8 +107,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors['password_confirm'] = 'auth.err_password_match';
         }
         if (!$errors) {
-            db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([password_hash($new, PASSWORD_DEFAULT), $user['id']]);
-            session_regenerate_id(true);
+            $hash = password_hash($new, PASSWORD_DEFAULT);
+            db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([$hash, $user['id']]);
+            password_changed($hash);                  // signs out the other devices
             flash('success', t('profile.password_changed'));
             redirect(url('pages/profile.php'));
         }

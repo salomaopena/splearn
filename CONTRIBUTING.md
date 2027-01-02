@@ -52,8 +52,8 @@ Para outro utilizador ou outra palavra-passe do MySQL, muda `SP_DB_USER` e `SP_D
 **Interface**
 - **Telemóvel primeiro**: testa a 360 px de largura e só depois no ecrã grande. Alvos de toque com pelo menos 44 px.
 - **Acessibilidade**: `label` em todos os campos, `aria-label` em botões só com ícone, foco visível e contraste suficiente nos dois temas.
-- Cantos quase retos: usa `--r`, `--r-sm` e `--r-xs`, nunca outro valor.
-- A barra de topo não cresce: páginas novas entram no menu (`config/menus.php`).
+- Cantos iguais aos do SP.edu: `--r` (painéis), `--r-ctl` (botões, campos, menus) e `--r-sm` (itens pequenos).
+- A barra de topo tem até 6 páginas fixas (`'fixed' => true` em `config/menus.php`). As outras ficam no menu hambúrguer e só aparecem na barra enquanto estão abertas.
 - Usa as variáveis de cor (`--primary`, `--line`, …), nunca cores fixas, para que os temas claro e escuro continuem a funcionar.
 
 **Segurança** (obrigatório)

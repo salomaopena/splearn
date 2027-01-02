@@ -136,6 +136,35 @@ check($guest->request('api/progress.php', null, ['action' => 'prefs']) === 401, 
 // Always the same unknown e-mail: after 5 failures it is throttled (429) and stops adding failures for this IP.
 check(in_array($guest->login('nobody@demo.local', 'wrong-password'), [401, 429], true), 'unknown account is refused');
 check($guest->request('auth/login.php', ['csrf' => 'x', 'email' => 'aluno@demo.local', 'password' => 'demo-1234']) !== 303, 'login without CSRF is refused');
+foreach (['X-Content-Type-Options: nosniff', 'X-Frame-Options: SAMEORIGIN', "frame-ancestors 'self'", 'Referrer-Policy:', 'HttpOnly', 'SameSite=Lax'] as $h) {
+    $first = new Client($base);
+    $first->request('auth/login.php');
+    check(stripos($first->last['headers'], $h) !== false, "pages send: $h");
+}
+if ($write) {
+    // A new password signs out the other devices, and only those.
+    [$here, $there] = [new Client($base), new Client($base)];
+    $here->login('aluno@demo.local');
+    $there->login('aluno@demo.local');
+    $change = fn(string $old, string $new) => $here->request('pages/profile.php', ['csrf' => $here->csrf('pages/profile.php'), 'action' => 'password',
+        'current' => $old, 'password' => $new, 'password_confirm' => $new]);
+    $before = $there->request('pages/overview.php');
+    $change('demo-1234', 'outra-chuva-88');
+    check($before === 200 && $there->request('pages/overview.php') === 303 && $here->request('pages/overview.php') === 200, 'changing the password signs out the other devices only');
+    $change('outra-chuva-88', 'demo-1234');
+    check((new Client($base))->login('aluno@demo.local') === 303, 'the demo password is back');
+}
+// The bar under the top bar: at most 6 fixed pages and the open one.
+$bar = new Client($base);
+$bar->login('formador@demo.local');
+$tabs = function (string $page) use ($bar): array {
+    $bar->request($page);
+    preg_match_all('/class="tabs__item" data-tab="([^"]+)"/', $bar->last['body'], $m);
+    return $m[1];
+};
+$fixed = $tabs('pages/overview.php');
+$open  = $tabs('pages/course-edit.php');
+check(count($fixed) === 6 && !in_array('settings', $fixed, true) && array_diff($open, $fixed) === [count($open) - 1 => 'settings'], 'the bar keeps 6 pages; another one shows only while it is open');
 
 /* ---------- Public certificate page ---------- */
 check($guest->request('certificate.php') === 200 && $guest->clean(), 'certificate check form is public');

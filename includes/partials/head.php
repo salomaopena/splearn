@@ -40,8 +40,8 @@ $scheme = $theme['default_scheme'] ?? 'dark';
   <!-- Monospace only for the <SP/> brackets and small counters -->
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <?php endif; ?>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="<?= e(asset_url('assets/vendor/bootstrap/bootstrap.min.css')) ?>" rel="stylesheet">
+  <link href="<?= e(asset_url('assets/vendor/bootstrap-icons/bootstrap-icons.min.css')) ?>" rel="stylesheet">
   <link href="<?= e(asset_url('assets/css/app.css')) ?>" rel="stylesheet">
 <?php if ($theme): // the site theme: fonts and CSS that override the design tokens (docs/THEMES.md) ?>
 <?php foreach ((array) ($theme['fonts'] ?? []) as $href): ?>

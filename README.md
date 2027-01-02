@@ -2,7 +2,7 @@
 
 Lightweight e-learning (EaD) platform by &lt;SP/&gt;, in PHP and Bootstrap 5.3, made for phones and slow internet: top bar with a hamburger drawer, breadcrumb (institution / course), one menu with the pages of the course and the platform, a vertical side menu in reports, page title with actions, light/dark themes and a PT/EN interface. Visual identity from [salomaopena.github.io](https://salomaopena.github.io/), font Rajdhani.
 
-Built mobile first: every page is in the hamburger menu, so the top bar never grows; the side menu becomes a dropdown, search opens under the bar, and language/theme move into the drawer. The content uses the full width of the browser with small side margins.
+Built mobile first: every page is in the hamburger menu, and the bar under the top bar keeps up to 6 fixed pages plus the open one; the side menu becomes a dropdown, search opens under the bar, and language/theme move into the drawer. The content uses the full width of the browser with small side margins.
 
 Open `http://localhost/splearn/` with XAMPP's Apache running. It needs PHP 8.2 or newer with `pdo_mysql` and `sodium`; the `intl` extension is optional and gives localized dates and numbers.
 
@@ -45,7 +45,12 @@ Connection settings are in `config/database.php` (XAMPP defaults: root, no passw
 **Security measures:**
 - passwords hashed with `password_hash()`; at least 8 characters, with a short blocklist of common passwords
 - 5 failed sign-ins per e-mail, or 20 per IP, in 15 minutes lock that e-mail or IP for 15 minutes
-- the session id changes on sign-in
+- the session id changes on sign-in; a new password signs out every other device
+- at most 60 new accounts per hour from one address
+- headers on every page against framing, file type guessing and address leaks; HSTS on https
+- on a real site errors go to the PHP log and the visitor sees a plain page
+- links in e-mails use `SP_PUBLIC_URL`, because the address of a request can be forged
+- Bootstrap, its icons and Chart.js are served from `assets/vendor/`, not from another company's server
 - CSRF token on every form and API call; sign-out by POST only
 - reset links are single-use and expire after 60 minutes; only their SHA-256 is stored
 - the address to return to after sign-in must be a path inside the app
@@ -72,9 +77,9 @@ config/app.php      platform name, institution, default course and theme, langua
 config/menus.php    menu (platform and course pages) and side menus (ids, icons, links, translation keys)
 lang/pt.json, en.json interface text
 includes/layout.php render_page(): builds the whole page
-includes/partials/  head, topbar, drawer, sidebar, page-header, footer
+includes/partials/  head, topbar, tabs, drawer, sidebar, page-header, footer
 assets/css/app.css  colour tokens (light/dark), spacing (--gutter) and components
-assets/js/app.js    theme toggle, "/" focuses search
+assets/js/app.js    theme toggle, responsive tabs, "/" focuses search
 courses/<slug>/     one folder per course: course.json + media/ (captions, images)
 includes/course.php helpers to read them (course(), course_lessons(), course_next_pending())
 themes/<id>/        visual themes: theme.json + CSS (+ logo, fonts)

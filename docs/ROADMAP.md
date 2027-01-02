@@ -76,7 +76,7 @@ Estão por ordem de impacto e de viabilidade. O ★ marca as funcionalidades que
 
 | Área | Estado |
 |---|---|
-| Layout responsivo (topo fixo, um só menu, menu lateral nos relatórios), tema claro/escuro, PT/EN | ✅ |
+| Layout responsivo (barra com 6 páginas fixas e a que está aberta, menu hambúrguer com todas, menu lateral nos relatórios), tema claro/escuro, PT/EN | ✅ |
 | Página do curso e relatórios com dados reais (progresso, aulas onde os alunos param, atividade semanal, alunos parados, exportação CSV) | ✅ |
 | Player de vídeo: atalhos, gestos de toque, legendas, velocidade, imagem na imagem | ✅ |
 | Progresso em MySQL: retomar, conclusão, tempo realmente visto, notas com minuto, preferências | ✅ |

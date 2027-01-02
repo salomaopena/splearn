@@ -64,6 +64,30 @@ function visible_items(array $items): array
     return array_values($items);
 }
 
+const MENU_BAR_MAX = 6;
+
+/**
+ * Tabs under the top bar, as in SP.edu: people with few pages see them all. With more than MENU_BAR_MAX, only the items
+ * marked 'fixed' in config/menus.php stay; any other page (plugins, management) shows up while it is open and then leaves.
+ */
+function menu_bar(array $menus, ?string $active): array
+{
+    $tabs    = array_map(fn($i) => ['active' => is_active($i['id'], $active)] + $i, $menus['tabs']);
+    $current = array_filter($tabs, fn($i) => $i['active']);
+    if (!$current) {
+        $all = array_map(fn($i) => ['active' => menu_is_here($i['href'])] + $i, array_merge($menus['tabs'], $menus['drawer']));
+        $current = array_slice(array_filter($all, fn($i) => $i['active']), 0, 1);
+    }
+    $open = reset($current)['id'] ?? null;
+    if (count($tabs) > MENU_BAR_MAX) {
+        $tabs = array_filter($tabs, fn($i) => !empty($i['fixed']) || $i['id'] === $open);
+    }
+    if ($open !== null && !in_array($open, array_column($tabs, 'id'), true)) {
+        $tabs[] = reset($current);
+    }
+    return array_map(fn($i) => ['active' => $i['id'] === $open] + $i, array_values($tabs));
+}
+
 /** Live menu counters (config/menus.php 'count' => '<name>'). 0 hides the counter. */
 function menu_count(string $name): int
 {
@@ -111,6 +135,7 @@ function render_page(array $opts, callable $content): void
 
     require "$partials/head.php";
     require "$partials/topbar.php";
+    require "$partials/tabs.php";
     require "$partials/drawer.php";
 
     // Full width: the content uses the browser edges, with small side padding (see .app-main in app.css).
@@ -170,7 +195,7 @@ function render_auth_page(array $opts, callable $content): void
       <p class="auth__foot"><?= e($app['name']) ?> · © <?= date('Y') ?> <?= e(t('footer.rights')) ?>
         <?php if ($app['source_url']): ?> · <a href="<?= e($app['source_url']) ?>" rel="noopener"><?= e(t('footer.source')) ?></a><?php endif; ?></p>
     </main>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="<?= e(asset_url('assets/vendor/bootstrap/bootstrap.bundle.min.js')) ?>"></script>
     <script src="<?= e(asset_url('assets/js/app.js')) ?>"></script>
     </body>
     </html>

@@ -3,6 +3,7 @@
   'use strict';
 
   var root = document.documentElement;
+  var desktop = window.matchMedia('(min-width: 768px)');
 
   /* ---------- Theme (buttons in the top bar and in the drawer) ---------- */
   document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
@@ -15,6 +16,55 @@
       document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
     });
   });
+
+  /* ---------- Tabs ----------
+     Phones: the list scrolls sideways; bring the active tab into view.
+     Tablets and up: tabs that do not fit are moved into the "…" menu. */
+  var list = document.getElementById('tabsList');
+  var more = document.getElementById('tabsMore');
+
+  function resetTabs() {
+    Array.prototype.forEach.call(list.children, function (li) { li.hidden = false; });
+    more.querySelectorAll('li[data-tab]').forEach(function (li) { li.hidden = true; });
+    more.hidden = true;
+  }
+
+  function layoutTabs() {
+    if (!list || !more) return;
+    resetTabs();
+
+    if (!desktop.matches) {
+      var active = list.querySelector('.is-active');
+      if (active) list.scrollLeft = active.parentElement.offsetLeft - 12;
+      return;
+    }
+    if (list.scrollWidth <= list.clientWidth) return;
+
+    more.hidden = false;
+    var available = list.clientWidth;
+    var used = 0;
+    var overflow = false;
+
+    Array.prototype.forEach.call(list.children, function (li) {
+      used += li.offsetWidth + 3; // gap
+      if (overflow || used > available) {
+        overflow = true;
+        li.hidden = true;
+        var twin = more.querySelector('li[data-tab="' + li.dataset.tab + '"]');
+        if (twin) twin.hidden = false;
+      }
+    });
+  }
+
+  if (list && more) {
+    layoutTabs();
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(layoutTabs).observe(list.parentElement);
+    } else {
+      window.addEventListener('resize', layoutTabs);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutTabs);
+  }
 
   /* ---------- "/" focuses search ---------- */
   document.addEventListener('keydown', function (ev) {

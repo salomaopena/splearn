@@ -24,6 +24,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $errors = registration_errors($name, $email, $password, $confirm);
     }
+    if (!$errors && register_throttled()) {
+        $errors['form'] = 'auth.err_register_limit';
+    }
     if (!$errors) {
         login_user(create_user($name, $email, $password));   // new accounts are students
         flash('success', t('auth.registered'));

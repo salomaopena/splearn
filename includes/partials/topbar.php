@@ -16,9 +16,9 @@ $langUrl   = current_url_with(['lang' => $nextLang]);
 ?>
 <header class="app-header">
   <div class="topbar">
-    <button class="icon-btn menu-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#appDrawer"
+    <button class="icon-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#appDrawer"
             aria-controls="appDrawer" aria-label="<?= e(t('app.menu_open')) ?>">
-      <i class="bi bi-list" aria-hidden="true"></i><span aria-hidden="true"><?= e(t('app.menu')) ?></span>
+      <i class="bi bi-list" aria-hidden="true"></i>
     </button>
 
     <a class="brand" href="<?= e(url('index.php')) ?>" aria-label="<?= e($app['name']) ?>">
@@ -98,4 +98,3 @@ $langUrl   = current_url_with(['lang' => $nextLang]);
       <input type="search" name="q" maxlength="100" placeholder="<?= e(t('app.search_hint')) ?>" aria-label="<?= e(t('app.search')) ?>">
     </form>
   </div>
-</header>

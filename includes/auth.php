@@ -8,8 +8,13 @@ require_once __DIR__ . '/plugins.php';
 const LOGIN_MAX_PER_EMAIL = 5;    // failed attempts per e-mail ...
 const LOGIN_MAX_PER_IP    = 20;   // ... and per IP address ...
 const LOGIN_WINDOW_MIN    = 15;   // ... in this many minutes
+const REGISTER_MAX_PER_IP = 60;   // new accounts per hour from one address (a whole class may share it)
+
+security_headers();
 
 if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.use_strict_mode', '1');      // an id the server did not create is refused
+    ini_set('session.use_only_cookies', '1');
     session_name('sp_session');
     session_set_cookie_params([
         'path'     => base_url(),
@@ -41,15 +46,52 @@ function current_user(): ?array
     if (empty($_SESSION['user_id']) || !db()) {
         return null;
     }
-    $stmt = db()->prepare('SELECT id, name, email, role, status FROM users WHERE id = ?');
+    $stmt = db()->prepare('SELECT id, name, email, role, status, password_hash FROM users WHERE id = ?');
     $stmt->execute([$_SESSION['user_id']]);
     $row = $stmt->fetch();
     if (!$row || $row['status'] !== 'active') {
         unset($_SESSION['user_id']);
         return null;
     }
+    // A new password signs out every other device (sessions from before this check get their stamp now).
+    $stamp = password_stamp($row['password_hash']);
+    if (!hash_equals($_SESSION['password_stamp'] ??= $stamp, $stamp)) {
+        unset($_SESSION['user_id'], $_SESSION['password_stamp']);
+        return null;
+    }
+    unset($row['password_hash']);
     $row['id'] = (int) $row['id'];
     return $user = $row;
+}
+
+/** Changes whenever the password does. Kept in the session; the hash itself is not. */
+function password_stamp(?string $hash): string
+{
+    return hash_hmac('sha256', (string) $hash, secret_key('session'));
+}
+
+/** Call after the signed-in user changes their own password: this device stays in, the others leave. */
+function password_changed(string $hash): void
+{
+    session_regenerate_id(true);
+    $_SESSION['password_stamp'] = password_stamp($hash);
+}
+
+/** Headers of every page: no framing by other sites, no guessing of file types, no full address sent to other sites. */
+function security_headers(): void
+{
+    if (PHP_SAPI === 'cli' || headers_sent()) {
+        return;
+    }
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header("Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'");
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    header_remove('X-Powered-By');
+    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' && env('SP_ENV') !== 'development') {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
 }
 
 function user_initials(string $name): string
@@ -121,7 +163,7 @@ function render_setup_page(string $title, string $text, string $code): never
        . '<title>' . e(t($title)) . '</title><body style="font:16px/1.5 system-ui;background:#0B1120;color:#E2E8F0;display:grid;place-items:center;min-height:100vh;margin:0;padding:1rem;box-sizing:border-box">'
        . '<main style="max-width:520px"><p style="color:#22D3EE;font-weight:700;margin:0">' . e(config('app')['name']) . '</p><h1 style="font-size:1.5rem;margin:.25rem 0 .75rem">' . e(t($title)) . '</h1>'
        . '<p>' . e(t($text)) . '</p>'
-       . '<pre style="background:#131C31;padding:1rem;border-radius:4px;overflow:auto">' . e($code) . '</pre></main></body></html>';
+       . '<pre style="background:#131C31;padding:1rem;border-radius:8px;overflow:auto">' . e($code) . '</pre></main></body></html>';
     exit;
 }
 
@@ -226,7 +268,7 @@ function login_user(int $userId): void
 {
     session_regenerate_id(true);                  // new session id: prevents session fixation
     $_SESSION['user_id'] = $userId;
-    unset($_SESSION['csrf']);
+    unset($_SESSION['csrf'], $_SESSION['password_stamp']);   // the stamp is set again by current_user()
     db()->prepare('UPDATE users SET last_login_at = NOW() WHERE id = ?')->execute([$userId]);
     try {                                         // language of the e-mails sent to this user (includes/notifications.php)
         db()->prepare('UPDATE users SET lang = ? WHERE id = ?')->execute([current_lang(), $userId]);
@@ -244,6 +286,18 @@ function logout_user(): void
 /* =========================================================
    Registration
    ========================================================= */
+
+/** Has this address created too many accounts in the last hour? Otherwise counts one more. */
+function register_throttled(): bool
+{
+    $stmt = db()->prepare("SELECT COUNT(*) FROM login_attempts WHERE email = '(register)' AND ip = ? AND attempted_at > NOW() - INTERVAL 1 HOUR");
+    $stmt->execute([client_ip()]);
+    if ($stmt->fetchColumn() >= REGISTER_MAX_PER_IP) {
+        return true;
+    }
+    db()->prepare("INSERT INTO login_attempts (email, ip, success) VALUES ('(register)', ?, 1)")->execute([client_ip()]);
+    return false;
+}
 
 /** Validates the sign-up form. Returns [field => translation key] for each problem. */
 function registration_errors(string $name, string $email, string $password, string $confirm): array
@@ -297,8 +351,7 @@ function send_password_reset(string $email): void
     db()->prepare('INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, NOW() + INTERVAL ? MINUTE)')
         ->execute([$user['id'], hash('sha256', $token), $minutes]);
 
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-    $link   = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url('auth/reset.php') . '?token=' . $token;
+    $link = absolute_url('auth/reset.php') . '?token=' . $token;   // SP_PUBLIC_URL: the Host header can be forged
 
     send_mail($user['email'], t('mail.reset_subject', ['app' => config('app')['name']]), t('mail.reset_body', [
         'name' => $user['name'], 'link' => $link, 'minutes' => $minutes,
