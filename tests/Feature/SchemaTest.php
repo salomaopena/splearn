@@ -20,7 +20,7 @@ class SchemaTest extends TestCase
         $this->assertSame($files, DB::table('migrations')->count());
 
         // As the version before Laravel leaves it: its own tables, none of Laravel's.
-        foreach (['laravel_migrations', 'password_reset_tokens', 'cache', 'cache_locks'] as $table) {
+        foreach (['laravel_migrations', 'password_reset_tokens', 'cache', 'cache_locks', 'invitation_tokens'] as $table) {
             Schema::drop($table);
         }
         $this->assertSame(0, Artisan::call('migrate', ['--force' => true]));

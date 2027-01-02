@@ -77,12 +77,19 @@
 
 /* Participants: up to two actions (certificate, remove) */
 .people-table .user-cell--save { display: flex; flex-direction: column; gap: .5rem; }
+@media (max-width: 991.98px) { .people-table .user-cell--save form { width: 100%; } }
 .people-cert { display: inline-flex; align-items: center; gap: .3rem; margin: .35rem 0 0; text-decoration: none; }
 @media (min-width: 992px) {
-  .people-table .user-row { grid-template-columns: minmax(0, 2.2fr) 1fr 1fr 1fr auto; }
+  .people-table .user-row { grid-template-columns: minmax(0, 2.2fr) 1.3fr 1fr 1fr 16rem; }   /* same width in every row: two buttons fit */
   .people-table .user-cell--save { flex-direction: row; justify-content: flex-end; }
 }
 
 /* Admin → E-mail */
-.mail-test__row { display: flex; flex-wrap: wrap; gap: .5rem; }
-.mail-test__row .form-control { flex: 1 1 220px; min-height: var(--tap); background-color: var(--bg); border-color: var(--line); color: var(--ink); }
+.mail-test .btn { min-height: var(--tap); }
+
+/* Create an account; pages of a long list */
+.people-add__grid { display: grid; gap: .75rem 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.people-add__grid .admin-select { min-height: var(--tap); }
+.pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .75rem; margin-top: var(--block); color: var(--muted); font-weight: 600; }
+.pager > :first-child { justify-self: start; }
+.pager > :last-child { justify-self: end; }

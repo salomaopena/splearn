@@ -3,6 +3,8 @@
 namespace App\Courses;
 
 use App\Models\User;
+use App\Support\Notifications;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -56,6 +58,43 @@ class Enrolments
         unset($this->statuses[$user->id]);
 
         return $this->status($user, $course);
+    }
+
+    /** A teacher enrols the user or approves the request. False when they were already in. */
+    public function activate(User $user, Course $course, User $by, bool $mail = true): bool
+    {
+        $row = ['user_id' => $user->id, 'course_slug' => $course->slug];
+        $new = ['status' => 'active', 'approved_at' => now(), 'approved_by' => $by->id];
+        if (! DB::table('enrollments')->insertOrIgnore($row + $new + ['created_at' => now()])
+            && ! DB::table('enrollments')->where($row)->where('status', 'pending')->update($new)) {
+            return false;
+        }
+        unset($this->statuses[$user->id]);
+        Notifications::send($user, 'enroll_added', ['course' => $course->slug], $mail);
+
+        return true;
+    }
+
+    /** A teacher takes the user out of the course or refuses the request. Returns the status it had, or null. */
+    public function remove(User $user, Course $course): ?string
+    {
+        if ($was = $this->leave($user, $course)) {
+            Notifications::send($user, 'enroll_removed', ['course' => $course->slug]);
+        }
+
+        return $was;
+    }
+
+    /**
+     * Requests waiting for approval, oldest first, each with asked_at.
+     *
+     * @return Collection<int, User>
+     */
+    public function pending(Course $course): Collection
+    {
+        return User::query()->join('enrollments AS e', 'e.user_id', '=', 'users.id')
+            ->where('e.course_slug', $course->slug)->where('e.status', 'pending')->where('users.status', 'active')
+            ->orderBy('e.created_at')->orderBy('users.id')->get(['users.*', 'e.created_at AS asked_at']);
     }
 
     /** Leaves the course or cancels the request. Returns the status it had, or null. */

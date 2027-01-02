@@ -40,6 +40,7 @@ class Menu
         return match ($id) {
             'lessons' => count($course->lessonIds()),
             'quizzes' => count(app(Enrolments::class)->isStaff($user) ? $course->quizzes() : app(Grades::class)->pending($user, $course)),
+            'participants' => app(Enrolments::class)->pending($course)->count(),
             default => 0,
         };
     }

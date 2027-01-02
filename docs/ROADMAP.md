@@ -149,7 +149,11 @@ Decidida a 2027-01-02. Desde o mesmo dia, a versão em Laravel está na pasta pr
 1. **Base** ✅: instalador, entrada, registo, recuperação da palavra-passe, permissões, menu, catálogo, inscrição e página do curso.
 2. **Aulas** ✅: leitor de vídeo, progresso, notas pessoais, modo offline, pesquisa, perfil e notificações.
 3. **Avaliação** ✅: avaliações, pauta, certificados (com QR e Open Badges) e relatórios, com alunos em risco.
-4. **Gestão e plugins:** editor de cursos, participantes, administração, plugins livres, módulos pagos e ligação ao SP.edu. No fim, o pacote pronto a instalar.
+4. **Gestão e plugins**, em quatro partes:
+   1. participantes, utilizadores e e-mail ✅
+   2. editor de cursos e envio de vídeos
+   3. plugins livres, temas e licenças
+   4. módulos pagos, ligação ao SP.edu e o pacote pronto a instalar
 
 ## Sustentabilidade
 

@@ -31,12 +31,12 @@ class Notifications
     private const WITH_COURSE = ['participants.index', 'courses.show', 'lessons.show'];
 
     /** Saves a notification and sends the e-mail after the page is answered, so nobody waits for the mail server. */
-    public static function send(User $user, string $type, array $params = []): void
+    public static function send(User $user, string $type, array $params = [], bool $mail = true): void
     {
         DB::table('notifications')->insert([
             'user_id' => $user->id, 'type' => $type, 'params' => json_encode($params, JSON_UNESCAPED_UNICODE),
         ]);
-        if ($user->isActive() && $user->notify_email) {
+        if ($mail && $user->isActive() && $user->notify_email) {
             $languages = config('splearn.languages');
             $mail = (new NotificationMail($user->name, $type, $params))->locale(isset($languages[$user->lang]) ? $user->lang : config('app.locale'));
             defer(fn () => Mail::to($user->email)->send($mail));

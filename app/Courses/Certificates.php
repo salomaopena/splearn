@@ -66,4 +66,21 @@ class Certificates
 
         return $certificate;
     }
+
+    /** The public page then says that it is not valid. */
+    public function revoke(Certificate $certificate, User $by): void
+    {
+        if (! $certificate->revoked_at) {
+            $certificate->forceFill(['revoked_at' => now(), 'revoked_by' => $by->id])->save();
+            Notifications::send($certificate->user, 'cert_revoked', ['course' => $certificate->course_slug]);
+        }
+    }
+
+    public function restore(Certificate $certificate): void
+    {
+        if ($certificate->revoked_at) {
+            $certificate->forceFill(['revoked_at' => null, 'revoked_by' => null])->save();
+            Notifications::send($certificate->user, 'cert_restored', ['course' => $certificate->course_slug]);
+        }
+    }
 }
