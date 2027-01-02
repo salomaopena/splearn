@@ -13,6 +13,7 @@ if (PHP_SAPI !== 'cli') {
 
 define('APP_ROOT', dirname(__DIR__));
 require APP_ROOT . '/includes/password.php';
+require APP_ROOT . '/includes/setup.php';
 $cfg = require APP_ROOT . '/config/database.php';
 
 function ask(string $question): string
@@ -35,14 +36,6 @@ if ($problem = password_problem($password)) {
     exit(1);
 }
 
-$pdo = new PDO(
-    "mysql:host={$cfg['host']};port={$cfg['port']};dbname={$cfg['name']};charset={$cfg['charset']}",
-    $cfg['user'], $cfg['pass'],
-    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-);
-$pdo->prepare(
-    "INSERT INTO users (name, email, role, status, password_hash) VALUES (?, ?, 'admin', 'active', ?)
-     ON DUPLICATE KEY UPDATE name = VALUES(name), role = 'admin', status = 'active', password_hash = VALUES(password_hash)"
-)->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT)]);
+setup_admin(setup_connect($cfg, false), $name, $email, $password);
 
 fwrite(STDOUT, "Administrator ready: $email\n");

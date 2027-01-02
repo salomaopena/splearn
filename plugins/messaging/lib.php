@@ -32,7 +32,7 @@ function messaging_config(): array
         $cfg = array_replace_recursive($cfg, $over);
     }
     foreach ([['telegram', 'token', 'SP_TELEGRAM_TOKEN'], ['whatsapp', 'token', 'SP_WHATSAPP_TOKEN'], ['whatsapp', 'phone_id', 'SP_WHATSAPP_PHONE_ID']] as [$c, $k, $env]) {
-        if (($v = getenv($env)) !== false && $v !== '') {
+        if (($v = env($env)) !== null) {
             $cfg[$c][$k] = $v;
         }
     }

@@ -179,7 +179,7 @@ Free plugins are in this repository; the paid ones are delivered separately to c
 | `payments` | paid, `payments` | paid courses: bank transfer with proof upload, or Stripe Checkout (`enroll.*` filters, `payment.paid`) |
 | `sis` | paid, `sis.api` | REST API with keys for academic systems (users, enrolments, grades, certificates) and signed webhooks |
 
-Plugin secrets live in `config/*.local.php` files, which are in `.gitignore`.
+Plugin secrets live in `.env` (read them with `env('SP_…')`, and add the key to `.env.example`) or in `config/*.local.php` files. Both are in `.gitignore`. Items in `menus.tabs` appear in the course group of the hamburger menu, and items in `menus.drawer` in the general or management group.
 
 ---
 

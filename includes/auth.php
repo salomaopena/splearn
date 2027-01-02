@@ -20,6 +20,12 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// The installer folder is still here: install first, then delete it (includes/setup.php).
+if (PHP_SAPI !== 'cli' && !defined('SP_INSTALLER') && is_dir(APP_ROOT . '/install')) {
+    require_once __DIR__ . '/setup.php';
+    setup_guard();
+}
+
 /* =========================================================
    Current user
    ========================================================= */
@@ -102,12 +108,20 @@ function require_login(): array
 /** Shown when the database is not reachable or not installed. */
 function render_setup_error(): never
 {
+    render_setup_page('setup.db_title', 'setup.db_missing', "php database/install.php\nphp database/create-admin.php");
+}
+
+/** A page for when the platform cannot be used yet. It needs neither the database nor the theme. */
+function render_setup_page(string $title, string $text, string $code): never
+{
     http_response_code(503);
     header('Content-Type: text/html; charset=utf-8');
-    echo '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-       . '<title>Setup</title><body style="font:16px/1.5 system-ui;background:#0B1120;color:#E2E8F0;display:grid;place-items:center;min-height:100vh;margin:0;padding:1rem">'
-       . '<div style="max-width:520px"><h1 style="color:#22D3EE">&lt;SP/&gt;</h1><p>' . e(t('setup.db_missing')) . '</p>'
-       . '<pre style="background:#131C31;padding:1rem;border-radius:10px;overflow:auto">php database/install.php' . "\n" . 'php database/create-admin.php</pre></div>';
+    header('Cache-Control: no-store');
+    echo '<!DOCTYPE html><html lang="' . e(current_lang()) . '"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+       . '<title>' . e(t($title)) . '</title><body style="font:16px/1.5 system-ui;background:#0B1120;color:#E2E8F0;display:grid;place-items:center;min-height:100vh;margin:0;padding:1rem;box-sizing:border-box">'
+       . '<main style="max-width:520px"><p style="color:#22D3EE;font-weight:700;margin:0">' . e(config('app')['name']) . '</p><h1 style="font-size:1.5rem;margin:.25rem 0 .75rem">' . e(t($title)) . '</h1>'
+       . '<p>' . e(t($text)) . '</p>'
+       . '<pre style="background:#131C31;padding:1rem;border-radius:4px;overflow:auto">' . e($code) . '</pre></main></body></html>';
     exit;
 }
 

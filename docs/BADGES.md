@@ -34,7 +34,7 @@ Um certificado revogado deixa de dar badge (`410 Gone`). Todos os endereços ace
 
 ## Em produção
 
-- **Endereço público:** define `public_url` em `config/app.php`. Os endereços dentro do badge (emissor, certificado, chaves) usam-no; se mudares de domínio depois, os badges antigos deixam de se verificar.
+- **Endereço público:** define `SP_PUBLIC_URL` no `.env`. Os endereços dentro do badge (emissor, certificado, chaves) usam-no; se mudares de domínio depois, os badges antigos deixam de se verificar.
 - **Cópia da chave:** faz uma cópia de segurança de `storage/badge-key.pem`. Se a perderes, a plataforma cria outra e os badges já emitidos deixam de bater certo com a chave publicada.
 - **Segredo da chave:** nunca a ponhas no git nem num sítio servido pela web (a pasta `storage/` está bloqueada por `.htaccess`).
 - **Windows (XAMPP):** o PHP precisa do ficheiro `openssl.cnf` para criar a chave. A plataforma procura-o em `php/extras/ssl/`; noutro sítio, define a variável `OPENSSL_CONF`.

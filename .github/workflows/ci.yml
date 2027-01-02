@@ -2,6 +2,7 @@
 #   1. tools/check.php  → PHP syntax, translations (JSON), plugin manifests
 #   2. database/install.php on MariaDB (twice: migrations must be safe to re-run)
 #   3. tools/smoke.php  → sign-in, roles, CSRF, progress API, plugins, over real HTTP
+#   4. tools/install-test.php → the web installer on an empty copy, and the block while install/ exists
 name: CI
 
 on:
@@ -42,6 +43,7 @@ jobs:
       SP_DB_NAME: sp_elearning
       SP_DB_USER: root
       SP_DB_PASS: root
+      SP_ENV: development          # a checkout has install/; only the installer test wants the block
 
     steps:
       - uses: actions/checkout@v7
@@ -75,6 +77,15 @@ jobs:
 
       - name: Smoke test
         run: php tools/smoke.php http://127.0.0.1:8000 --glossary --write --plugins=discussion,cohorts,messaging,ctf,exercises
+
+      # A second copy, without any setting, installed through the browser pages.
+      - name: Web installer test
+        run: |
+          mkdir ../fresh && git archive HEAD | tar -x -C ../fresh
+          cd ../fresh
+          env -u SP_ENV -u SP_DB_HOST -u SP_DB_PORT -u SP_DB_NAME -u SP_DB_USER -u SP_DB_PASS php -S 127.0.0.1:8001 -t . > server.log 2>&1 &
+          for i in $(seq 1 20); do curl -s -o /dev/null http://127.0.0.1:8001/install/ && break; sleep 1; done
+          php ../fresh/tools/install-test.php http://127.0.0.1:8001 --db=sp_fresh --user=root --pass=root || { cat ../fresh/server.log; exit 1; }
 
       - name: Server log
         if: failure()

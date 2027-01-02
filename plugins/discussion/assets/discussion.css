@@ -2,10 +2,10 @@
 .dq-ask { display: grid; gap: .5rem; margin-bottom: var(--block); }
 .dq-ask .form-label { margin: 0; font-weight: 600; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .dq-ask__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
-.dq-time { display: inline-flex; align-items: center; gap: .25rem; font-family: var(--mono); font-size: .8rem; color: var(--primary); text-decoration: none; padding: .05rem .45rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent); }
+.dq-time { display: inline-flex; align-items: center; gap: .25rem; font-family: var(--mono); font-size: .8rem; color: var(--primary); text-decoration: none; padding: .05rem .45rem; border-radius: var(--r-sm); border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent); }
 .dq-time:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); }
 .dq-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--block); }
-.dq-thread { border: 1px solid var(--line); border-radius: 14px; padding: var(--pad-y) var(--pad); background: var(--surface); scroll-margin-top: 90px; }
+.dq-thread { border: 1px solid var(--line); border-radius: var(--r); padding: var(--pad-y) var(--pad); background: var(--surface); scroll-margin-top: 90px; }
 .dq-thread:target, .dq-thread.is-flash { box-shadow: 0 0 0 2px var(--primary); }
 .dq-thread.is-solved { border-left: 3px solid var(--ok, #16a34a); }
 .dq-lesson { display: inline-flex; gap: .35rem; font-size: .85rem; font-weight: 600; color: var(--muted); text-decoration: none; margin-bottom: .5rem; }
@@ -19,7 +19,7 @@
 .dq-post__actions .btn-link { padding: .1rem .3rem; font-size: .8rem; text-decoration: none; color: var(--muted); }
 .dq-post__actions .btn-link:hover { color: var(--primary); }
 .dq-best { color: var(--ok, #16a34a); font-weight: 700; font-size: .8rem; }
-.dq-post--best { background: color-mix(in srgb, var(--ok, #16a34a) 7%, transparent); border-radius: 10px; padding: .45rem; margin: -.45rem; }
+.dq-post--best { background: color-mix(in srgb, var(--ok, #16a34a) 7%, transparent); border-radius: var(--r-sm); padding: .45rem; margin: -.45rem; }
 .dq-answers { list-style: none; margin: .75rem 0 0 2.6rem; padding: 0 0 0 .8rem; border-left: 2px solid var(--line); display: grid; gap: .8rem; }
 .dq-reply { margin: .6rem 0 0 2.6rem; }
 .dq-reply summary { cursor: pointer; color: var(--primary); font-weight: 600; font-size: .88rem; width: max-content; max-width: 100%; }

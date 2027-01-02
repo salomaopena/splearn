@@ -112,7 +112,6 @@ function render_page(array $opts, callable $content): void
     require "$partials/head.php";
     require "$partials/topbar.php";
     require "$partials/drawer.php";
-    require "$partials/tabs.php";
 
     // Full width: the content uses the browser edges, with small side padding (see .app-main in app.css).
     echo '<main id="main" class="app-main">';
@@ -139,7 +138,7 @@ function render_page(array $opts, callable $content): void
  */
 function render_auth_page(array $opts, callable $content): void
 {
-    if (!db()) {
+    if (empty($opts['setup']) && !db()) {          // the installer has no database yet
         render_setup_error();
     }
     $app      = config('app');

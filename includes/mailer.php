@@ -29,7 +29,7 @@ function mail_config(): array
     }
     $cfg['smtp'] += ['host' => '', 'port' => 587, 'encryption' => 'tls', 'user' => '', 'pass' => '', 'timeout' => 15];
     foreach (['host' => 'SP_SMTP_HOST', 'port' => 'SP_SMTP_PORT', 'user' => 'SP_SMTP_USER', 'pass' => 'SP_SMTP_PASS', 'encryption' => 'SP_SMTP_ENCRYPTION'] as $k => $env) {
-        if (($v = getenv($env)) !== false && $v !== '') {
+        if (($v = env($env)) !== null) {
             $cfg['smtp'][$k] = $v;
         }
     }

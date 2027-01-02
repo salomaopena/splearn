@@ -22,7 +22,7 @@ courses/
 
 ## Editar na interface
 
-Professores e administradores têm a aba **Editar curso** (`pages/course-edit.php`). Na Visão geral há também o botão «Editar curso», e no catálogo o botão «Novo curso».
+Professores e administradores têm no menu **Editar curso** (`pages/course-edit.php`). Na Visão geral há também o botão «Editar curso», e no catálogo o botão «Novo curso».
 
 - **Novo curso:** escreve o título e o nome da pasta (o *slug*, sugerido a partir do título). O curso nasce como rascunho, com um módulo, uma aula e um vídeo de exemplo.
 - **Detalhes:** título e descrição em cada língua da interface, formador, estado (rascunho ou publicado), nível, datas, etiquetas, capa.
@@ -173,7 +173,7 @@ Quem conclui **todas as aulas** de um curso vê, na página do curso, o botão �
 - O aluno encontra os seus em **Certificados** (menu lateral). O formador vê quem tem certificado em **Participantes** e pode **revogá-lo** (a página pública passa a dizer «revogado») ou repô-lo.
 - Para um curso não emitir certificados: `"certificate": false` no `course.json`, ou **Editar curso → Detalhes → Certificado**.
 - Para exigir também uma nota mínima nas avaliações: `"certificate_grade": 50` (percentagem), ou **Editar curso → Detalhes → Nota mínima para o certificado**. A nota do curso é a média da melhor tentativa em cada avaliação; uma avaliação por fazer conta 0.
-- Em produção, define `public_url` em `config/app.php` (por exemplo `https://escola.ao/ead`): é o endereço impresso no certificado.
+- Em produção, define `SP_PUBLIC_URL` no `.env` (por exemplo `https://escola.ao/ead`): é o endereço impresso no certificado.
 - Os plugins podem reagir a `certificate.issued`, `certificate.revoked` e `certificate.restored`.
 
 ## Avaliações

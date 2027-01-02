@@ -21,33 +21,45 @@
     </button>
   </div>
   <div class="offcanvas-body">
-    <nav aria-label="<?= e(t('app.menu_title')) ?>">
-      <ul class="drawer-list">
-        <?php foreach ($menus['drawer'] as $item): ?>
+    <?php
+    // Every link of the platform is here; the top bar does not grow when a plugin adds a page.
+    $current = current_course_slug() ? course_find(current_course_slug()) : null;
+    $link = function (array $item) use ($page): void {
+        $active = is_active($item['id'], $page['active_tab']) || menu_is_here($item['href']); ?>
           <li>
-            <a href="<?= e(url($item['href'])) ?>">
+            <a href="<?= e(url($item['href'])) ?>"<?= $active ? ' class="is-active" aria-current="page"' : '' ?>>
               <i class="bi <?= e($item['icon']) ?>" aria-hidden="true"></i>
               <span class="flex-grow-1"><?= e(t($item['label'])) ?></span>
               <?php if (!empty($item['count'])): ?><span class="counter"><?= e(fmt_number($item['count'])) ?></span><?php endif; ?>
             </a>
           </li>
+    <?php }; ?>
+    <nav aria-label="<?= e(t('app.menu_title')) ?>">
+      <?php if ($current): ?>
+        <h2 class="drawer-heading"><?= e(tr($current['title'])) ?></h2>
+        <ul class="drawer-list"><?php array_walk($menus['tabs'], fn($item) => $link($item)); ?></ul>
+      <?php endif; ?>
+
+      <h2 class="drawer-heading"><?= e(t('drawer.recent')) ?></h2>
+      <ul class="drawer-list drawer-list--courses">
+        <?php foreach (array_slice(array_filter(courses_visible(), 'course_access'), 0, 6) as $course): ?>
+          <li>
+            <a href="<?= e(url('pages/overview.php?course=' . urlencode($course['slug']))) ?>">
+              <span class="course-dot" aria-hidden="true"><i class="bi bi-mortarboard"></i></span><span class="flex-grow-1"><?= e(tr($course['title'])) ?></span>
+              <?php if ($course['slug'] === ($current['slug'] ?? null)): ?><i class="bi bi-check2" role="img" aria-label="<?= e(t('catalog.current')) ?>"></i><?php endif; ?>
+            </a>
+          </li>
         <?php endforeach; ?>
       </ul>
-    </nav>
 
-    <hr>
-
-    <h2 class="drawer-heading"><?= e(t('drawer.recent')) ?></h2>
-    <ul class="drawer-list drawer-list--courses">
-      <?php foreach (array_slice(array_filter(courses_visible(), 'course_access'), 0, 6) as $course): ?>
-        <li>
-          <a href="<?= e(url('pages/overview.php?course=' . urlencode($course['slug']))) ?>"<?= $course['slug'] === current_course_slug() ? ' aria-current="true"' : '' ?>>
-            <span class="course-dot" aria-hidden="true"><i class="bi bi-mortarboard"></i></span><?= e(tr($course['title'])) ?>
-          </a>
-        </li>
+      <?php // Items without "perm" are for everybody; the others are for who runs the platform.
+      foreach (['drawer.general' => false, 'drawer.manage' => true] as $heading => $staff):
+          $items = array_filter($menus['drawer'], fn($i) => !empty($i['perm']) === $staff);
+          if (!$items) continue; ?>
+        <h2 class="drawer-heading"><?= e(t($heading)) ?></h2>
+        <ul class="drawer-list"><?php foreach ($items as $item) $link($item); ?></ul>
       <?php endforeach; ?>
-      <li><a href="<?= e(url('pages/courses.php')) ?>"><span class="course-dot" aria-hidden="true"><i class="bi bi-grid"></i></span><?= e(t('catalog.all')) ?></a></li>
-    </ul>
+    </nav>
 
     <!-- Phones: language and theme live here instead of the top bar -->
     <div class="drawer-prefs d-sm-none">

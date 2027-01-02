@@ -2,7 +2,7 @@
 .admin-filter { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: var(--block); }
 .search--admin { display: flex; flex: 1 1 260px; height: var(--tap); }
 .admin-select {
-  min-height: 40px; border-radius: 10px; background-color: var(--bg); border-color: var(--line); color: var(--ink);
+  min-height: 40px; border-radius: var(--r-sm); background-color: var(--bg); border-color: var(--line); color: var(--ink);
   font: 600 1rem var(--font); padding-top: .3rem; padding-bottom: .3rem;
 }
 .admin-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), .2); }
@@ -72,7 +72,7 @@
 /* Appearance page */
 .theme-card.is-active { border-color: rgba(var(--primary-rgb), .6); }
 .theme-card__swatches { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; margin-bottom: .4rem; }
-.theme-card__scheme { display: flex; height: 44px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.theme-card__scheme { display: flex; height: 44px; border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--line); }
 .theme-card__scheme span { flex: 1; }
 
 /* Participants: up to two actions (certificate, remove) */
