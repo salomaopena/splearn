@@ -29,6 +29,18 @@
 .player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
 .player video::cue { font-family: var(--font); font-weight: 600; font-size: 1.05em; background: rgba(11, 17, 32, .8); color: #fff; }
 
+/* YouTube (assets/js/youtube.js): its own controls, and nothing over its player: messages go below it */
+.player--yt { aspect-ratio: auto; }
+.player__yt { aspect-ratio: 16 / 9; background: #000 center / cover no-repeat; }
+.player__yt iframe { display: block; width: 100%; height: 100%; border: 0; }
+.player--yt .player__controls, .player--yt.is-loaded .player__big, .player--yt.is-loading .player__big, .player--yt.is-loaded.is-loaded.is-loaded .player__spinner { display: none; }
+.player--yt.is-loading .player__spinner { display: block; }
+.player--yt .player__toast:not([hidden]) { position: static; translate: none; border-radius: 0; border-width: 1px 0 0; justify-content: center; white-space: normal; }
+.player--yt .player__end, .player--yt .player__error { position: static; }
+.player--yt:fullscreen { display: flex; flex-direction: column; }
+.player--yt:fullscreen .player__yt { aspect-ratio: auto; flex: 1; min-height: 0; }
+.lesson__yt { display: flex; gap: var(--gap-sm); margin: var(--gap-sm) 0 var(--gap); color: var(--muted); font-size: .95rem; }
+
 /* Fullscreen: fill the screen */
 .player:fullscreen { aspect-ratio: auto; width: 100vw; height: 100vh; border-radius: 0; border: 0; margin: 0; }
 .player:-webkit-full-screen { aspect-ratio: auto; width: 100vw; height: 100vh; border-radius: 0; border: 0; margin: 0; }

@@ -110,7 +110,7 @@ Estão por ordem de impacto e de viabilidade. O ★ marca as funcionalidades que
 - ~~login, registo e recuperação de palavra-passe; papéis e permissões~~ ✅
 - ~~perfil do utilizador (nome, mudar palavra-passe) e envio de e-mail por SMTP~~ ✅ · ~~foto de perfil~~ ✅
 - ~~cursos como ficheiros~~ ✅ · ~~editor de cursos na interface~~ ✅ · ~~inscrição por curso~~ ✅
-- carregamento de vídeos e legendas pelo formador
+- ~~carregamento de vídeos e legendas pelo formador~~ ✅ · ~~vídeos do YouTube nas aulas~~ ✅
 - ~~CI no GitHub Actions (verificações + teste de fumo por HTTP)~~ ✅ · testes unitários (PHPUnit) e de interface (Playwright)
 - ~~`CONTRIBUTING.md`, CLA, código de conduta, `SECURITY.md`, CI~~ ✅ · modelos de *issues* e de *pull request*
 - ~~traduções em `lang/*.json` (formato comum a PHP e Python)~~ ✅

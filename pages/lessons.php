@@ -30,6 +30,7 @@ if ($mode === 'audio' && empty($video['audio'])) {
     $mode = 'video';                                   // this lesson has no audio-only file
 }
 $mediaSrc  = $mode === 'audio' ? $video['audio'] : $video['src'];
+$youtube   = $mode === 'video' ? youtube_id($video['src']) : null;          // plays through assets/js/youtube.js
 $mediaType = $mode === 'audio' ? (str_ends_with(strtolower($video['audio']), '.mp3') ? 'audio/mpeg' : 'audio/mp4') : ($video['type'] ?? null);
 // Transcript from the captions: the student's language first, then any other.
 $cues = vtt_cues($course, $captions);
@@ -44,6 +45,7 @@ $mediaOf = fn(array $v) => match (true) {
     $mode === 'audio' && !empty($v['audio']) => $v['audio'],
     default                                  => $v['src'],
 };
+$canSave = fn(array $v) => !youtube_id($mediaOf($v));                       // YouTube videos cannot be kept on the device
 $offlineFiles = fn(array $v) => array_values(array_unique(array_filter([$asset($mediaOf($v)), $mode === 'text' ? null : $asset($v['poster'] ?? null),
     ...array_map($asset, array_values((array) ($v['captions'] ?? [])))])));
 $fileBytes = fn(?string $src) => $src === null || preg_match('#^https?://#', $src) ? null : (@filesize($course['_dir'] . '/' . ltrim($src, '/')) ?: null);
@@ -58,7 +60,7 @@ $moduleOffline = array_map(fn($l) => [
     'title' => tr($l['title']),
     'urls'  => $offlineFiles(course_video($l, $course)),
     'bytes' => $offlineBytes(course_video($l, $course)),
-], array_values(array_filter($all, fn($l) => $l['module'] === $lesson['module'])));
+], array_values(array_filter($all, fn($l) => $l['module'] === $lesson['module'] && $canSave(course_video($l, $course)))));
 // A file shared by several lessons is downloaded once: count it once.
 $moduleFiles = array_unique(array_filter(array_map(fn($l) => $mediaOf(course_video($l, $course)), array_filter($all, fn($l) => $l['module'] === $lesson['module']))));
 $moduleBytes = array_sum(array_map(fn($src) => (int) $fileBytes($src), $moduleFiles));
@@ -105,8 +107,8 @@ render_page([
     'active_tab' => 'lessons',
     'header'     => false,
     'styles'     => ['assets/css/lessons.css'],
-    'scripts'    => ['assets/js/player.js'],
-], function () use ($course, $lesson, $prev, $next, $video, $captions, $total, $lessonUrl, $asset, $jsData, $user, $offlineUrls, $videoBytes, $moduleOffline, $moduleBytes, $mode, $cues, $clock, $mediaSrc, $mediaType, $fileBytes) { ?>
+    'scripts'    => $youtube ? ['assets/js/youtube.js', 'assets/js/player.js'] : ['assets/js/player.js'],
+], function () use ($youtube, $course, $lesson, $prev, $next, $video, $captions, $total, $lessonUrl, $asset, $jsData, $user, $offlineUrls, $videoBytes, $moduleOffline, $moduleBytes, $mode, $cues, $clock, $mediaSrc, $mediaType, $fileBytes) { ?>
 
 <div class="lesson">
   <div class="lesson__main">
@@ -127,7 +129,10 @@ render_page([
       <?php endif; ?>
     </section>
     <?php endif; ?>
-    <div class="player is-paused<?= $mode === 'audio' ? ' player--audio' : '' ?>" id="player" role="region" aria-label="<?= e(t('player.label')) ?>"<?= $mode === 'text' ? ' hidden' : '' ?>>
+    <div class="player is-paused<?= $mode === 'audio' ? ' player--audio' : '' ?><?= $youtube ? ' player--yt' : '' ?>" id="player" role="region" aria-label="<?= e(t('player.label')) ?>"<?= $mode === 'text' ? ' hidden' : '' ?>>
+      <?php if ($youtube): ?>
+      <div id="video" class="player__yt" data-youtube="<?= e($youtube) ?>" data-start="<?= (int) ($jsData['saved']['position'] ?? 0) ?>"<?= !empty($video['poster']) ? ' style="background-image:url(\'' . e($asset($video['poster'])) . '\')"' : '' ?>></div>
+      <?php else: ?>
       <video id="video" preload="<?= save_data() || $mode === 'text' ? 'none' : 'metadata' ?>" playsinline<?= !empty($video['poster']) && $mode !== 'text' ? ' poster="' . e($asset($video['poster'])) . '"' : '' ?>>
         <?php if ($mode !== 'text'): ?>
         <source src="<?= e($asset($mediaSrc)) ?>"<?= $mediaType ? ' type="' . e($mediaType) . '"' : '' ?>>
@@ -137,6 +142,7 @@ render_page([
                srclang="<?= e(current_lang()) ?>" label="<?= e(t('player.captions_lang')) ?>">
         <?php endif; ?>
       </video>
+      <?php endif; ?>
 
       <button class="player__big" type="button" data-act="toggle" aria-label="<?= e(t('player.play')) ?>">
         <i class="bi bi-play-fill" aria-hidden="true"></i>
@@ -215,6 +221,11 @@ render_page([
       </div>
     </div>
 
+    <?php if ($youtube): ?>
+    <p class="lesson__yt"><i class="bi bi-youtube" aria-hidden="true"></i> <span><?= e(t('lesson.youtube_note')) ?>
+      <a href="https://www.youtube.com/watch?v=<?= e($youtube) ?>" target="_blank" rel="noopener"><?= e(t('lesson.youtube_open')) ?></a></span></p>
+    <?php endif; ?>
+
     <!-- ===== Lesson title and navigation ===== -->
     <div class="lesson__head">
       <div class="lesson__kicker">
@@ -250,11 +261,11 @@ render_page([
     </nav>
 
     <div class="lesson__offline">
-      <button class="btn btn-sm btn-ghost" type="button" id="btnOffline" aria-pressed="false"
+      <button class="btn btn-sm btn-ghost" type="button" id="btnOffline" aria-pressed="false"<?= $youtube ? ' hidden' : '' ?>
               data-urls="<?= e(json_encode($offlineUrls, JSON_UNESCAPED_SLASHES)) ?>" data-course="<?= e(tr($course['title'])) ?>" data-url="<?= e($lessonUrl($lesson)) ?>"<?= $videoBytes ? ' data-size="' . (int) $videoBytes . '"' : '' ?>>
         <i class="bi bi-cloud-download me-1" aria-hidden="true"></i><span><?= e(t('offline.save')) ?></span>
       </button>
-      <small class="text-body-secondary" id="offlineState" aria-live="polite"><?= $videoBytes ? e(t('offline.size', ['size' => fmt_number(round($videoBytes / 1048576, 1)) . ' MB'])) : '' ?></small>
+      <small class="text-body-secondary" id="offlineState" aria-live="polite"<?= $youtube ? ' hidden' : '' ?>><?= $videoBytes ? e(t('offline.size', ['size' => fmt_number(round($videoBytes / 1048576, 1)) . ' MB'])) : '' ?></small>
       <?php if (count($moduleOffline) > 1): ?>
       <button class="btn btn-sm btn-ghost" type="button" id="btnOfflineModule" aria-pressed="false"
               data-lessons="<?= e(json_encode($moduleOffline, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>">

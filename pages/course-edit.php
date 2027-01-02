@@ -70,9 +70,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && can('course.edit')) {
             $err ? $errors[] = $err : flash('success', t('editor.uploaded', ['name' => "media/$name"]));
         } elseif (str_starts_with($action, 'del_media:')) {
             $name = substr($action, 10);
-            editor_media_delete($slug, $name)
-                ? flash('success', t('editor.media_deleted', ['name' => "media/$name"]))
-                : $errors[] = 'admin.invalid';
+            if (editor_media_in_use($saved, $name) || editor_media_in_use($state, $name)) {
+                $errors[] = 'editor.err_media_used';
+            } elseif (editor_media_delete($slug, $name)) {
+                flash('success', t('editor.media_deleted', ['name' => "media/$name"]));
+            } else {
+                $errors[] = 'admin.invalid';
+            }
         } else {
             $state = editor_apply_action($state, $action) ?? $state;
         }
@@ -134,7 +138,7 @@ render_page([
     'active_tab' => 'settings',
     'permission' => 'course.edit',
     'styles'     => ['assets/css/editor.css'],
-    'scripts'    => ['assets/js/editor.js'],
+    'scripts'    => ['assets/js/video-upload.js', 'assets/js/editor.js'],
     'actions'    => function () use ($isNew, $slug) { ?>
         <?php if (!$isNew): ?>
           <form method="get" class="ed-switch">
@@ -200,7 +204,14 @@ render_page([
 
     $videoKeys = array_keys($state['videos'] ?? []);
     $level     = $state['level'] ?? '';
-    ?>
+    $videoMax  = (int) (config('app')['video_max_mb'] ?? 0);
+    if ($videoMax > 0): ?>
+      <script type="application/json" id="videoUploadData"><?= json_encode([
+          'url' => url('api/video-upload.php'), 'course' => $slug, 'piece' => video_piece_max(), 'max' => $videoMax * 1048576,
+          'i18n' => array_map(fn($k) => t("editor.$k"), ['sending' => 'video_sending', 'waiting' => 'video_waiting', 'done' => 'video_done', 'cancelled' => 'video_cancelled',
+              'busy' => 'video_busy', 'type' => 'err_video_type', 'size' => 'err_video_size', 'codec' => 'err_video_codec', 'failed' => 'err_upload']),
+      ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
+    <?php endif; ?>
     <?php $errorList(); ?>
 
     <form method="post" enctype="multipart/form-data" class="ed" id="ed-form" data-dirty="<?= $dirty ? '1' : '0' ?>" novalidate>
@@ -298,7 +309,19 @@ render_page([
             </div>
             <input type="hidden" name="<?= e($p) ?>[key]" value="<?= e($key) ?>">
             <div class="ed-grid">
-              <div class="ed-col-2"><?php $input("{$p}[src]", $v['src'] ?? '', t('editor.f_src'), 'text', ['placeholder' => 'media/aula-1.mp4 · https://…', 'required' => 'required']); ?></div>
+              <div class="ed-col-2">
+                <?php $input("{$p}[src]", $v['src'] ?? '', t('editor.f_src'), 'text', ['placeholder' => 'media/aula-1.mp4 · https://youtu.be/…', 'required' => 'required']); ?>
+                <?php if ($videoMax > 0): ?>
+                <!-- Needs JavaScript (assets/js/video-upload.js shows it) -->
+                <div class="ed-video-up" data-video-upload="<?= $i ?>" hidden>
+                  <label class="btn btn-sm btn-ghost"><i class="bi bi-upload me-1" aria-hidden="true"></i><?= e(t('editor.video_choose')) ?>
+                    <input class="visually-hidden" type="file" accept=".mp4,.m4v,.webm,video/mp4,video/webm"></label>
+                  <button type="button" class="btn btn-sm btn-ghost" data-cancel hidden><?= e(t('editor.video_cancel')) ?></button>
+                  <div class="bar" data-bar role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="<?= e(t('editor.video_choose')) ?>" hidden><span style="width:0"></span></div>
+                  <small class="ed-hint" data-status aria-live="polite"><?= e(t('editor.video_limit', ['max' => $videoMax])) ?></small>
+                </div>
+                <?php endif; ?>
+              </div>
               <div class="ed-field">
                 <label class="ed-label" for="f_<?= e("videos_{$i}_type") ?>"><?= e(t('editor.f_type')) ?></label>
                 <select class="form-select" id="f_<?= e("videos_{$i}_type") ?>" name="<?= e($p) ?>[type]">
@@ -443,7 +466,7 @@ render_page([
           <ul class="ed-media">
             <?php foreach ($media as $name => $size):
                 $ext = pathinfo($name, PATHINFO_EXTENSION);
-                $deletable = (bool) preg_match('/^[a-z0-9_-]{1,60}\.(vtt|jpg|png|webp)$/', $name); ?>
+                $deletable = preg_match(COURSE_MEDIA_RE, $name) && !editor_media_in_use($state, $name); ?>
               <li>
                 <i class="bi <?= $ext === 'vtt' ? 'bi-badge-cc' : (in_array($ext, ['mp4', 'webm'], true) ? 'bi-film' : 'bi-image') ?>" aria-hidden="true"></i>
                 <a href="<?= e(url("courses/$slug/media/" . rawurlencode($name))) ?>" target="_blank" rel="noopener"><code>media/<?= e($name) ?></code></a>

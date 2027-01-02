@@ -7,6 +7,7 @@
 - **Instalar:** no telemóvel, o navegador oferece "Adicionar ao ecrã principal". A página **Neste aparelho** (menu ☰) tem também um botão para instalar, quando o navegador o permite.
 - **Guardar uma aula:** por baixo do vídeo há o botão **Guardar para ver sem rede**, com o tamanho do vídeo quando se sabe (por exemplo "1,1 MB"). Vídeos com mais de 50 MB pedem confirmação.
 - **Guardar o módulo todo:** o botão ao lado guarda todas as aulas do módulo, uma de cada vez. Um vídeo usado em várias aulas só é descarregado uma vez, e só é apagado quando nenhuma aula guardada precisa dele.
+- **Vídeos do YouTube:** não se podem guardar no aparelho. Nessas aulas o botão não aparece, e ao guardar o módulo ficam de fora.
 - **Sem rede:** aparece uma faixa no topo. As aulas guardadas abrem e tocam normalmente; as outras páginas mostram a última cópia vista ou a página `offline.html`, que lista as aulas guardadas.
 - **Progresso sem rede:** a posição no vídeo, as aulas concluídas, as notas e as preferências do leitor ficam numa fila. Quando a ligação volta, a fila é enviada sozinha; também se pode enviar em **Neste aparelho → Enviar agora**.
 - **Neste aparelho** (`pages/offline.php`): poupança de dados, aulas guardadas (apagar uma ou todas), espaço usado e livre, e o progresso que falta enviar.

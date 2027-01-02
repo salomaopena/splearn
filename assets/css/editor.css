@@ -127,3 +127,10 @@
   .ed-col-2 { grid-column: span 2; }
   .ed-col-3 { grid-column: span 3; }
 }
+
+/* Video upload (assets/js/video-upload.js) */
+.ed-video-up { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); margin-top: var(--gap-sm); }
+.ed-video-up .bar { flex: 1 1 8rem; }
+.ed-video-up .ed-hint { flex: 1 1 100%; margin: 0; }
+.ed-video-up .is-bad { color: var(--danger); font-weight: 600; }
+.ed-video-up label:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
