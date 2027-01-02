@@ -252,6 +252,7 @@ $clients['formador']->request('pages/overview.php?course=programacao-web');
 $student->request('pages/overview.php?course=ciberseguranca-essencial');
 if (str_contains($student->last['body'], 'course-entry')) {
     check(str_contains($student->last['body'], 'pages/enroll.php') && $student->clean(), 'not enrolled: course page shows the enroll button');
+    check(str_contains($student->last['body'], 'course-hero__cover'), 'not enrolled: the course page shows the cover');
     $student->request('pages/lessons.php');
     check(!str_contains($student->last['body'], 'id="video"') && str_contains($student->last['body'], 'course-entry'), 'not enrolled: lessons are closed');
     preg_match('/name="csrf" value="([^"]+)"/', $student->last['body'], $m);
