@@ -33,7 +33,7 @@ function license_host_allowed(?string $host, array $domains): bool
         return true;                                     // command line: no host to check
     }
     $host = strtolower(preg_replace('/:\d+$/', '', $host));
-    if (in_array($host, ['localhost', '127.0.0.1', '[::1]'], true) || preg_match('/\.(local|test)$/', $host)) {
+    if (in_array($host, ['localhost', '127.0.0.1', '[::1]'], true) || preg_match('/\.(local|localhost|test)$/', $host)) {
         return true;
     }
     foreach ($domains as $domain) {
