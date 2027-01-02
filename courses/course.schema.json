@@ -21,7 +21,7 @@
     "tags": { "type": "array", "items": { "type": "string" } },
     "starts": { "$ref": "#/$defs/date" },
     "ends": { "$ref": "#/$defs/date" },
-    "cover": { "$ref": "#/$defs/file", "description": "Image for the catalogue card (16:7)." },
+    "cover": { "$ref": "#/$defs/file", "description": "Image for the catalogue card and the course page (wide, about 16:7)." },
     "videos": {
       "type": "object", "minProperties": 1,
       "additionalProperties": {

@@ -10,10 +10,13 @@
  *   - lesson ids are generated and never edited, so students' progress is never lost by an edit.
  */
 require_once __DIR__ . '/course.php';
+require_once __DIR__ . '/images.php';
 
 const COURSE_HISTORY_KEEP = 20;
 const COURSE_MEDIA_MAX    = ['vtt' => 1_048_576, 'jpg' => 2_097_152, 'jpeg' => 2_097_152, 'png' => 2_097_152, 'webp' => 2_097_152,
                              'm4a' => 31_457_280, 'mp3' => 31_457_280];   // audio-only versions of the videos
+const COURSE_COVER_MAX    = 8_388_608;                                  // 8 MB upload: phone photos fit, and are made smaller
+const COURSE_COVER_WIDTH  = 1600;
 const COURSE_MEDIA_RE     = '/^[a-z0-9_-]{1,64}\.(vtt|jpg|png|webp|m4a|mp3|mp4|webm)$/';   // files the editor may delete
 const COURSE_VIDEO_TYPES  = ['mp4' => 'video/mp4', 'm4v' => 'video/mp4', 'webm' => 'video/webm'];
 const VIDEO_PART_MAX_AGE  = 3 * 86400;                                  // unfinished uploads are deleted after 3 days
@@ -600,6 +603,54 @@ function editor_upload(string $slug, array $file): array
     return [$name, null];
 }
 
+/** Largest cover this server accepts, in bytes. */
+function cover_max_bytes(): int
+{
+    return min(COURSE_COVER_MAX, ...array_filter(array_map(
+        fn($key) => (int) (ini_parse_quantity((string) ini_get($key)) * .9), ['upload_max_filesize', 'post_max_size'])));
+}
+
+/**
+ * Saves an uploaded cover as a light WebP in the course's media folder. Returns [file name, null] or [null, error key].
+ * The name comes from the content: a new cover never shows an old copy from the browser's cache.
+ */
+function editor_cover_upload(string $slug, array $file): array
+{
+    $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+    if ($error === UPLOAD_ERR_INI_SIZE || ($file['size'] ?? 0) > COURSE_COVER_MAX) {
+        return [null, 'editor.err_cover_size'];
+    }
+    if ($error !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
+        return [null, 'editor.err_upload'];
+    }
+    [$src, $problem] = image_open($file['tmp_name']);
+    if (!$src) {
+        return [null, $problem === 'gd' ? 'avatar.err_gd' : 'editor.err_cover_type'];
+    }
+    [$w, $h] = [imagesx($src), imagesy($src)];
+    $width   = min($w, COURSE_COVER_WIDTH);
+    $height  = max(1, (int) round($h * $width / $w));
+    $dst     = imagecreatetruecolor($width, $height);
+    imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));      // transparent PNGs on white
+    imagecopyresampled($dst, $src, 0, 0, 0, 0, $width, $height, $w, $h);
+
+    $dir = courses_dir() . "/$slug/media";
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+    $tmp = "$dir/cover.tmp-" . bin2hex(random_bytes(4));
+    if (!is_writable($dir) || !imagewebp($dst, $tmp, 82)) {
+        @unlink($tmp);
+        return [null, 'editor.err_not_writable'];
+    }
+    $name = 'capa-' . substr(sha1_file($tmp), 0, 10) . '.webp';
+    if (!rename($tmp, "$dir/$name")) {
+        @unlink($tmp);
+        return [null, 'editor.err_not_writable'];
+    }
+    return [$name, null];
+}
+
 function editor_media_delete(string $slug, string $name): bool
 {
     if (!preg_match(COURSE_MEDIA_RE, $name)) {
@@ -609,9 +660,12 @@ function editor_media_delete(string $slug, string $name): bool
     return is_file($file) && unlink($file);
 }
 
-/** True when a video of the course plays this media file: it must not be deleted. */
+/** True when the course shows or plays this media file: it must not be deleted. */
 function editor_media_in_use(array $course, string $name): bool
 {
+    if (($course['cover'] ?? null) === "media/$name") {
+        return true;
+    }
     foreach ($course['videos'] ?? [] as $v) {
         if (in_array("media/$name", [$v['src'] ?? null, $v['audio'] ?? null], true)) {
             return true;

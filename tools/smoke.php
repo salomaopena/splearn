@@ -445,6 +445,37 @@ if (!$writeCourses) {
         clearstatcache();                                    // the server deleted it: do not answer from this process's memory
         check(!is_file("$dir/$file"), 'a video no longer in use can be deleted');
 
+        // Cover: a big picture becomes a light WebP, shown in the catalogue and on the course page once saved.
+        if (function_exists('imagewebp')) {
+            $tmp = tempnam(sys_get_temp_dir(), 'spc');
+            imagepng(imagecreatetruecolor(2400, 1050), $tmp);
+            $sendCover = function (string $action, ?string $path) use ($teacher, $slug, $dir, $token): array {
+                $teacher->request("pages/course-edit.php?course=$slug");
+                preg_match('/name="rev" value="([0-9a-f]*)"/', $teacher->last['body'], $m);
+                $f    = editor_form(json_decode(file_get_contents("$dir/course.json"), true), $token, $m[1] ?? '', $action);
+                $flat = [];
+                foreach (explode('&', http_build_query($f)) as $pair) {      // CURLFile needs a flat list of fields
+                    [$k, $v] = explode('=', $pair, 2);
+                    $flat[urldecode($k)] = urldecode($v);
+                }
+                $teacher->request("pages/course-edit.php?course=$slug", $path ? $flat + ['cover_file' => new CURLFile($path, 'image/png', 'Capa.png')] : $flat);
+                preg_match('/name="cover"[^>]*? value="([^"]*)"/', $teacher->last['body'], $c);
+                return [$f, $c[1] ?? ''];
+            };
+            [$f, $cover] = $sendCover('upload_cover', $tmp);
+            $size = @getimagesize("$dir/$cover");
+            check(preg_match('#^media/capa-[0-9a-f]{10}\.webp$#', $cover) && $size && $size[0] === 1600 && $size[2] === IMAGETYPE_WEBP
+                  && !str_contains(file_get_contents("$dir/course.json"), $cover), 'a cover is made smaller, and waits for "Save"');
+            $teacher->request("pages/course-edit.php?course=$slug", ['cover' => $cover, 'action' => 'save'] + $f);
+            $teacher->request('pages/courses.php');
+            $inCatalog = str_contains($teacher->last['body'], "courses/$slug/$cover");
+            $teacher->request("pages/overview.php?course=$slug");
+            check($inCatalog && $teacher->clean() && str_contains($teacher->last['body'], "courses/$slug/$cover"), 'the cover shows in the catalogue and on the course page');
+            file_put_contents($tmp, '<?php echo 1;');
+            check($sendCover('upload_cover', $tmp)[1] !== 'media/Capa.png' && str_contains($teacher->last['body'], 'ed-errors'), 'a cover that is not a picture is refused');
+            unlink($tmp);
+        }
+
         // Enrollment with approval, on the throwaway course: request → approve → access → remove.
         $teacher->request("pages/course-edit.php?course=$slug");
         preg_match('/name="rev" value="([0-9a-f]*)"/', $teacher->last['body'], $m);

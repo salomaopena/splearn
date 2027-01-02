@@ -103,7 +103,8 @@ Depois:
 | `status` | sim | `draft` (só formadores e administradores veem) ou `published`. |
 | `level` | não | `beginner`, `intermediate`, `advanced`. |
 | `license` | não | Licença do conteúdo. Recomendado: `CC-BY-SA-4.0`. |
-| `tags`, `starts`, `ends`, `cover`, `instructor` | não | Aparecem na página do curso e no catálogo. |
+| `tags`, `starts`, `ends`, `instructor` | não | Aparecem na página do curso e no catálogo. |
+| `cover` | não | Imagem de capa, no catálogo e na página do curso. No editor, **Enviar capa** aceita JPG, PNG ou WebP até 8 MB (ou menos, se o PHP tiver um limite menor) e guarda uma versão leve em WebP, sem os dados da fotografia. Melhor uma imagem larga, por exemplo 1600 × 700. |
 | `videos` | sim | Lista de vídeos com um nome curto. Várias aulas podem usar o mesmo vídeo. |
 | `modules[].lessons[].id` | sim | Único no curso. **Não mudar depois de publicado.** Pode repetir-se noutros cursos. |
 
