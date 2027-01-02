@@ -5,6 +5,7 @@ namespace App\View;
 use App\Courses\CourseRepository;
 use App\Courses\Enrolments;
 use App\Support\Menu;
+use App\Support\Notifications;
 use Illuminate\View\View;
 
 /** Menus and current course, for every page of who is signed in. */
@@ -27,6 +28,7 @@ class LayoutComposer
         $languages = array_keys(config('splearn.languages'));
         $view->with([
             'user' => $user,
+            'unread' => Notifications::unread($user),
             'current' => $current,
             'mine' => array_slice($mine, 0, 6),
             'tabs' => $tabs,

@@ -17,6 +17,7 @@ class ActiveAccount
         }
         Auth::logout();
         $request->session()->invalidate();
+        abort_if($request->expectsJson(), 401);
 
         return to_route('login')->with('flash', ['type' => 'danger', 'message' => __('auth.err_disabled')]);
     }

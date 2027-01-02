@@ -137,36 +137,43 @@
 
   function readQueue() { try { return JSON.parse(localStorage.getItem(QUEUE) || '[]'); } catch (e) { return []; } }
   function writeQueue(q) { try { localStorage.setItem(QUEUE, JSON.stringify(q)); } catch (e) { /* full or private */ } }
+  // Laravel pages say who is signed in: what one person did offline is never sent as another one.
+  var who = meta('user');
+  function mine(item) { return (item.user || '') === who; }
 
   /** Keeps an API call made without connection; positions of the same lesson replace each other. */
   SP.queue = function (api, body) {
     var q = readQueue().filter(function (item) {
-      return !(body.action === 'position' && item.body.action === 'position' && item.body.course === body.course && item.body.lesson === body.lesson);
+      return !(body.action === 'position' && item.body.action === 'position' && mine(item) && item.body.course === body.course && item.body.lesson === body.lesson);
     });
-    q.push({ api: api, body: body, at: Date.now() });
+    var entry = { api: api, body: body, at: Date.now() };
+    if (who) entry.user = who;
+    q.push(entry);
     writeQueue(q.slice(-500));
   };
   SP.unqueue = function (test) { writeQueue(readQueue().filter(function (item) { return !test(item.body); })); };
-  SP.queued = function () { return readQueue().length; };
+  SP.queued = function () { return readQueue().filter(mine).length; };
 
   var flushing = false;
   SP.flush = function () {
     if (flushing || !navigator.onLine) return Promise.resolve();
-    var q = readQueue();
-    if (!q.length) return Promise.resolve();
+    if (!SP.queued()) return Promise.resolve();
     flushing = true;
     var csrf = meta('csrf');
     var sent = 0;
     function next() {
-      var item = readQueue()[0];
+      var item = readQueue().filter(mine)[0];
       if (!item) return Promise.resolve();
       item.body.csrf = csrf || item.body.csrf;
       return fetch(item.api, {
-        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item.body)
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': item.body.csrf }, body: JSON.stringify(item.body)
       }).then(function (r) {
+        // Signed out meanwhile: it waits until the same person signs in again.
+        if (who && (r.status === 401 || r.status === 419)) return;
         // Sent, or refused for good (e.g. 403 not enrolled any more): either way it leaves the queue.
         if (r.ok || (r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429)) {
-          writeQueue(readQueue().slice(1));
+          writeQueue(readQueue().filter(function (x) { return x.at !== item.at || x.body.action !== item.body.action; }));
           if (r.ok) sent++;
           return next();
         }
@@ -264,7 +271,7 @@
   syncOnline();
 
   /* Signing out: forget pages and lessons saved on this device (shared phones, school computers). */
-  document.querySelectorAll('form[action$="auth/logout.php"]').forEach(function (form) {
+  document.querySelectorAll('form[action$="auth/logout.php"], form[action$="/logout"]').forEach(function (form) {
     form.addEventListener('submit', function () {
       try { localStorage.removeItem(QUEUE); } catch (e) {}
       SP.offline.clear();

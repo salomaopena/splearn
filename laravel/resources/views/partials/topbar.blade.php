@@ -16,6 +16,20 @@
     </nav>
 
     <div class="topbar__actions">
+      <form class="search search--inline" role="search" action="{{ route('search') }}" method="get">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search" id="appSearch" name="q" value="{{ is_string($q = request()->query('q')) ? $q : '' }}" maxlength="100" placeholder="{{ __('app.search_hint') }}" aria-label="{{ __('app.search') }}">
+        <kbd>/</kbd>
+      </form>
+      <button class="icon-btn d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#searchRow" aria-expanded="false" aria-controls="searchRow" aria-label="{{ __('app.search_open') }}">
+        <i class="bi bi-search" aria-hidden="true"></i>
+      </button>
+
+      <a class="icon-btn bell-btn" href="{{ route('notifications.index') }}" title="{{ __('notif.title') }}" aria-label="{{ __('notif.title') }}{{ $unread ? ' ('.__('notif.unread_n', ['n' => $unread]).')' : '' }}">
+        <i class="bi {{ $unread ? 'bi-bell-fill' : 'bi-bell' }}" aria-hidden="true"></i>
+        @if ($unread)<span class="bell-btn__count" aria-hidden="true">{{ $unread > 9 ? '9+' : $unread }}</span>@endif
+      </a>
+
       {{-- Language and theme: here from tablets up, in the drawer on phones --}}
       <a class="icon-btn lang-btn d-none d-sm-inline-grid" href="{{ here_with(['lang' => $nextLang]) }}" hreflang="{{ $nextLang }}" aria-label="{{ __('app.lang_switch') }}" title="{{ __('app.lang_switch') }}">{{ config('splearn.languages')[$nextLang] }}</a>
       <button class="icon-btn d-none d-sm-inline-grid" type="button" data-theme-toggle aria-label="{{ __('app.theme_toggle') }}" title="{{ __('app.theme_toggle') }}">
@@ -23,13 +37,16 @@
       </button>
 
       <div class="dropdown">
-        <button class="avatar-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('user.menu') }}"><span class="avatar">{{ $user->initials() }}</span></button>
+        <button class="avatar-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('user.menu') }}"><x-avatar :user="$user" /></button>
         <ul class="dropdown-menu dropdown-menu-end">
           <li class="px-3 py-2 small text-body-secondary">
             {{ __('user.signed_as') }}<br>
             <strong class="text-body">{{ $user->name }}</strong>
             <span class="role-badge role-badge--{{ $user->role }}">{{ __('role.'.$user->role) }}</span>
           </li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="{{ route('profile.show') }}"><i class="bi bi-person me-2" aria-hidden="true"></i>{{ __('user.profile') }}</a></li>
+          <li><a class="dropdown-item" href="{{ route('notifications.index') }}"><i class="bi bi-bell me-2" aria-hidden="true"></i>{{ __('notif.title') }}</a></li>
           <li><hr class="dropdown-divider"></li>
           <li>
             <form method="post" action="{{ route('logout') }}">
@@ -40,6 +57,13 @@
         </ul>
       </div>
     </div>
+  </div>
+
+  <div class="collapse d-md-none" id="searchRow">
+    <form class="search search--row" role="search" action="{{ route('search') }}" method="get">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input type="search" name="q" maxlength="100" placeholder="{{ __('app.search_hint') }}" aria-label="{{ __('app.search') }}">
+    </form>
   </div>
 
   <nav class="tabs" aria-label="{{ __('app.tabs') }}">

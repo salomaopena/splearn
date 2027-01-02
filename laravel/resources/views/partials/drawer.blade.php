@@ -15,7 +15,7 @@
       <h2 class="drawer-heading">{{ $heading }}</h2>
       <ul class="drawer-list">
         @foreach ($items as $item)
-        <li><a href="{{ $item['href'] }}" @if ($item['active']) class="is-active" aria-current="page" @endif><i class="bi {{ $item['icon'] }}" aria-hidden="true"></i> <span class="flex-grow-1">{{ $item['label'] }}</span></a></li>
+        <li><a href="{{ $item['href'] }}" @if ($item['active']) class="is-active" aria-current="page" @endif><i class="bi {{ $item['icon'] }}" aria-hidden="true"></i> <span class="flex-grow-1">{{ $item['label'] }}</span>@if ($item['count'])<span class="counter">{{ fmt_number($item['count']) }}</span>@endif</a></li>
         @endforeach
       </ul>
       @if ($loop->first && $mine)

@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -19,7 +18,7 @@ class SetLocale
         $asked = $request->query('lang');
         if ($request->isMethod('GET') && in_array($asked, $available, true)) {
             $response = redirect($request->fullUrlWithoutQuery('lang'));
-            $response->headers->setCookie(Cookie::create('lang', $asked, now()->addYear(), '/', null, $request->isSecure(), true, false, 'lax'));
+            $response->headers->setCookie(preference_cookie('lang', $asked));
 
             return $response;
         }

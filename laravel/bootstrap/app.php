@@ -22,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append([SecurityHeaders::class, SetLocale::class, InstallGuard::class]);
-        $middleware->encryptCookies(except: ['lang']);
+        $middleware->encryptCookies(except: ['lang', 'sp_media', 'sp_save_data']);
         // Signed in, still active, and with the same password as when they signed in (a new password signs out other devices).
         $middleware->group('member', ['auth', 'auth.session', ActiveAccount::class]);
         $middleware->redirectGuestsTo(function (Request $request) {
@@ -34,10 +34,11 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*') || $request->expectsJson());
+        $exceptions->dontFlash(['current', 'db_pass']);
         // The form was open for too long: back to it with a message, instead of an error page.
         $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
-            if ($response->getStatusCode() === 419 && ! $request->expectsJson()) {
-                return back()->withInput($request->except(['password', 'password_confirmation', 'db_pass', '_token']))
+            if ($response->getStatusCode() === 419 && ! $request->is('api/*') && ! $request->expectsJson()) {
+                return back()->withInput($request->except(['password', 'password_confirmation', 'current', 'current_password', 'db_pass', '_token']))
                     ->with('flash', ['type' => 'danger', 'message' => __('auth.err_csrf')]);
             }
 

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Courses\Course;
 use App\Courses\Enrolments;
+use App\Models\User;
+use App\Support\Notifications;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -14,7 +16,14 @@ class EnrollmentController extends Controller
 
     public function store(Request $request, Course $course): RedirectResponse
     {
-        $flash = match ($this->enrolments->join($request->user(), $course)) {
+        $before = $this->enrolments->status($request->user(), $course);
+        $now = $this->enrolments->join($request->user(), $course);
+        if ($now === 'pending' && ! $before) {
+            foreach (User::whereIn('role', ['teacher', 'admin'])->where('status', 'active')->get() as $staff) {
+                Notifications::send($staff, 'enroll_request', ['student' => $request->user()->name, 'course' => $course->slug]);
+            }
+        }
+        $flash = match ($now) {
             'active' => ['type' => 'success', 'message' => __('enroll.done', ['course' => $course->title()])],
             'pending' => ['type' => 'info', 'message' => __('enroll.requested')],
             default => ['type' => 'danger', 'message' => __('enroll.err_closed')],

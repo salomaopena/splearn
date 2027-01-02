@@ -8,6 +8,17 @@
  "videos": {
   "v": {
    "src": "https://example.org/v.mp4"
+  },
+  "legendado": {
+   "src": "https://example.org/l.mp4",
+   "audio": "media/l1.m4a",
+   "duration": "1:05",
+   "captions": {
+    "pt": "media/l1.vtt"
+   }
+  },
+  "yt": {
+   "src": "https://youtu.be/aqz-KE-bpKQ"
   }
  },
  "modules": [
@@ -18,7 +29,7 @@
     {
      "id": "L1",
      "title": "Um",
-     "video": "v"
+     "video": "legendado"
     },
     {
      "id": "L2",
@@ -33,7 +44,7 @@
     {
      "id": "L3",
      "title": "Três",
-     "video": "v"
+     "video": "yt"
     },
     {
      "id": "L4",
@@ -42,5 +53,9 @@
     }
    ]
   }
- ]
+ ],
+ "lead": {
+  "pt": "Aprende a programação básica",
+  "en": "Learn the basics"
+ }
 }

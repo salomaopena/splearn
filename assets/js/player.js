@@ -35,7 +35,7 @@
     var body = JSON.stringify(Object.assign({ action: action, csrf: data.csrf, course: data.course }, payload));
     return fetch(data.api, {
       method: 'POST', credentials: 'same-origin', keepalive: !!keepalive,
-      headers: { 'Content-Type': 'application/json' }, body: body
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': data.csrf }, body: body
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (!r.ok || !j.ok) throw new Error(j.error || 'HTTP ' + r.status);

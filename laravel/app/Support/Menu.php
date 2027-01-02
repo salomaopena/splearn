@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 /** The menus of the signed-in user, from config/menus.php and the user's permissions. */
 class Menu
 {
-    /** @return list<array{id: string, label: string, icon: string, href: string, active: bool, fixed: bool, staff: bool}> */
+    /** @return list<array{id: string, label: string, icon: string, href: string, active: bool, count: int, fixed: bool, staff: bool}> */
     public static function items(string $menu, User $user, ?Course $course): array
     {
         $items = [];
@@ -24,6 +24,7 @@ class Menu
                 'icon' => $item['icon'],
                 'href' => route($item['route'], $needsCourse ? [$course->slug] : []),
                 'active' => request()->routeIs($item['route']),
+                'count' => $item['id'] === 'lessons' ? count($course->lessonIds()) : 0,
                 'fixed' => ! empty($item['fixed']),
                 'staff' => isset($item['perm']),
             ];

@@ -30,12 +30,12 @@ class CoursesTest extends TestCase
     public function test_enrol_and_leave_keeping_the_progress(): void
     {
         $user = $this->user();
-        $this->actingAs($user)->get('/courses/aberto')->assertSee('Inscreve-te')->assertDontSee('% concluído');
+        $this->actingAs($user)->get('/courses/aberto')->assertSee('Inscreve-te')->assertDontSee('O teu progresso')->assertDontSee('lessons/L1');
         $this->post('/courses/aberto/enrollment')->assertRedirect('/courses/aberto');
         $this->assertSame('active', $this->enrolled($user, 'aberto'));
         DB::table('lesson_progress')->insert(['user_id' => $user->id, 'course_slug' => 'aberto', 'lesson_id' => 'L1', 'completed_at' => now()]);
         DB::table('lesson_progress')->insert(['user_id' => $user->id, 'course_slug' => 'aberto', 'lesson_id' => 'retirada', 'completed_at' => now()]);
-        $this->get('/courses/aberto')->assertSee('25% concluído')->assertSee('50%');
+        $this->get('/courses/aberto')->assertSee('25%')->assertSee('1/4 aulas')->assertSee('50%')->assertSee('/courses/aberto/lessons/L2"', false);
         $this->get('/courses')->assertSee('25% concluído');
         $this->delete('/courses/aberto/enrollment')->assertRedirect('/courses');
         $this->assertNull($this->enrolled($user, 'aberto'));
@@ -49,7 +49,7 @@ class CoursesTest extends TestCase
         $this->assertSame('pending', $this->enrolled($user, 'pedido'));
         $this->post('/courses/pedido/enrollment');
         $this->assertSame('pending', $this->enrolled($user, 'pedido'));
-        $this->get('/courses/pedido')->assertSee('Cancelar pedido')->assertDontSee('% concluído');
+        $this->get('/courses/pedido')->assertSee('Cancelar pedido')->assertDontSee('O teu progresso');
         $this->delete('/courses/pedido/enrollment')->assertSessionHas('flash.message', __('enroll.request_cancelled'));
         $this->post('/courses/fechado/enrollment')->assertSessionHas('flash.type', 'danger');
         $this->assertNull($this->enrolled($user, 'fechado'));
